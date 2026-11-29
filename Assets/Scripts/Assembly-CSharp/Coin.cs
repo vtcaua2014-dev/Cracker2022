@@ -23,30 +23,49 @@ public class Coin : MonoBehaviour
 		ApplyVisualSettings();
 	}
 
+	// Keep gameplay colliders and Pickup active: Only Glow is a visual option.
+	private readonly System.Collections.Generic.Dictionary<Renderer, bool> originalVisibility =
+		new System.Collections.Generic.Dictionary<Renderer, bool>();
+
 	public void ApplyVisualSettings()
 	{
 		int brightnessPercent = Mathf.Clamp(PlayerPrefs.GetInt("CUSTOM_COIN_BRIGHTNESS", 100), 50, 150);
 		bool onlyGlow = PlayerPrefs.GetInt("CUSTOM_ONLY_COIN_GLOW", 0) != 0;
 		float brightness = brightnessPercent / 100f;
-		MeshRenderer body = GetComponent<MeshRenderer>();
-		if (body != null)
+
+		// Coin meshes are frequently on pivot children, not on the Coin root.
+		// Identify glow branches by component/name and hide every other renderer.
+		Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+		for (int i = 0; i < renderers.Length; i++)
 		{
-			body.enabled = !onlyGlow;
-			ApplyBrightness(body, brightness);
+			Renderer renderer = renderers[i];
+			if (renderer == null) continue;
+			if (!originalVisibility.ContainsKey(renderer))
+				originalVisibility.Add(renderer, renderer.enabled);
+			bool glow = IsGlowRenderer(renderer.transform);
+			bool wasEnabled = originalVisibility[renderer];
+			renderer.enabled = wasEnabled && (!onlyGlow || glow);
+			if (renderer is MeshRenderer)
+				ApplyBrightness((MeshRenderer)renderer, brightness);
 		}
 
-		Transform glowTransform = base.transform.Find("pivot/Glow");
-		if (glowTransform != null)
+		Glow[] glows = GetComponentsInChildren<Glow>(true);
+		for (int i = 0; i < glows.Length; i++)
+			if (glows[i] != null) glows[i].enabled = true;
+	}
+
+	private bool IsGlowRenderer(Transform node)
+	{
+		while (node != null && node != transform)
 		{
-			Glow glow = glowTransform.GetComponent<Glow>();
-			if (glow != null) glow.enabled = brightnessPercent > 0;
-			MeshRenderer glowRenderer = glowTransform.GetComponentInChildren<MeshRenderer>(true);
-			if (glowRenderer != null)
-			{
-				glowRenderer.enabled = brightnessPercent > 0;
-				ApplyBrightness(glowRenderer, brightness);
-			}
+			if (node.GetComponent<Glow>() != null ||
+				node.name.IndexOf("glow", StringComparison.OrdinalIgnoreCase) >= 0 ||
+				node.name.IndexOf("halo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+				node.name.IndexOf("shine", StringComparison.OrdinalIgnoreCase) >= 0)
+				return true;
+			node = node.parent;
 		}
+		return false;
 	}
 
 	private static void ApplyBrightness(MeshRenderer renderer, float brightness)

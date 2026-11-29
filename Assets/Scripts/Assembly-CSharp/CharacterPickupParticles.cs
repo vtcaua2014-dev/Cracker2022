@@ -72,7 +72,7 @@ public class CharacterPickupParticles : MonoBehaviour
 			CoinPickup.minPitch = Mathf.Pow(2f, (float)pentatonicScale[coinStairway % pentatonicScale.Length] / 12f) * 0.5f;
 		}
 		So.Instance.playSound(CoinPickup);
-		if (CustomGameSettings.GraphicsLevel < 3) DoCoinEFX();
+		if (CustomGameSettings.GraphicsLevel < 2) DoCoinEFX();
 	}
 
 	private void DoCoinEFX()

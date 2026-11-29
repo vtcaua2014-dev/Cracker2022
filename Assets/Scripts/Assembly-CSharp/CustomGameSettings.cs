@@ -11,6 +11,7 @@ public static class CustomGameSettings
 	private const string FrameRateKey = "CUSTOM_FRAME_RATE";
 	private const string SpeedModeKey = "CUSTOM_SPEED_MODE";
 	private static float nextAutoSpeedChange;
+	private static int lastAppliedQuality = -1;
 	private static int autoSpeedIndex;
 	private static readonly float[] autoSpeedValues = new float[] { 1f, 1.25f, 1.5f, 2f, 3f, 5f };
 
@@ -52,11 +53,48 @@ public static class CustomGameSettings
 	private static void ApplyGraphics(int quality)
 	{
 		QualitySettings.SetQualityLevel(quality, true);
+		lastAppliedQuality = quality;
+		// Built-in Unity quality settings alone often do not affect imported scenes.
+		// Force visibly distinct realtime settings in addition to the project presets.
+		QualitySettings.shadowDistance = quality == 0 ? 150f : quality == 1 ? 65f : 0f;
+		QualitySettings.lodBias = quality == 0 ? 2f : quality == 1 ? 1.25f : quality == 2 ? 0.7f : 0.35f;
+		QualitySettings.pixelLightCount = quality == 0 ? 4 : quality == 1 ? 2 : 0;
+		QualitySettings.shadows = quality >= 2 ? ShadowQuality.Disable : quality == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;
+		QualitySettings.softParticles = quality <= 1;
 		QualitySettings.antiAliasing = PlayerPrefs.GetInt(AntiAliasingKey, DefaultAA);
 		QualitySettings.vSyncCount = 0;
 		QualitySettings.masterTextureLimit = quality == 0 ? 0 : quality == 1 ? 0 : quality == 2 ? 1 : 2;
 		QualitySettings.anisotropicFiltering = quality == 0 ? AnisotropicFiltering.ForceEnable : quality == 3 ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
 		PlayerPrefs.SetInt("CUSTOM_GRAPHICS_APPLIED", quality);
+		ApplySceneGraphics(quality);
+	}
+
+	private static void ApplySceneGraphics(int quality)
+	{
+		bool high = quality <= 1;
+		Camera[] cameras = Object.FindObjectsOfType<Camera>();
+		for (int i = 0; i < cameras.Length; i++)
+		{
+			Camera camera = cameras[i];
+			if (camera == null || camera.GetComponent<UICamera>() != null) continue;
+			camera.allowHDR = quality == 0;
+			camera.allowMSAA = high;
+			camera.useOcclusionCulling = true;
+			camera.farClipPlane = Mathf.Max(120f, quality == 0 ? 1000f : quality == 1 ? 700f : quality == 2 ? 400f : 240f);
+		}
+		Light[] lights = Object.FindObjectsOfType<Light>();
+		for (int i = 0; i < lights.Length; i++)
+		{
+			if (lights[i] == null) continue;
+			lights[i].shadows = quality >= 2 ? LightShadows.None : quality == 1 ? LightShadows.Hard : LightShadows.Soft;
+		}
+	}
+
+	// Cameras and lights can be recreated on scene transitions.
+	public static void ReapplyGraphicsToScene()
+	{
+		ApplySceneGraphics(GraphicsLevel);
+		ApplyResolution();
 	}
 
 	public static string CurrentGraphicsPreset

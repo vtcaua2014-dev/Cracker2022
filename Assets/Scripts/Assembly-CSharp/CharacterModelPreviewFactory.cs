@@ -38,7 +38,7 @@ public class CharacterModelPreviewFactory : MonoBehaviour
 
 	public void Awake()
 	{
-		CharacterModelSetup[] array = characters;
+		CharacterModelSetup[] array = characters ?? new CharacterModelSetup[0];
 		foreach (CharacterModelSetup characterModelSetup in array)
 		{
 			if (characterModelSetup != null && !string.IsNullOrEmpty(characterModelSetup.name))
@@ -58,7 +58,7 @@ public class CharacterModelPreviewFactory : MonoBehaviour
 		if (HasPreview(name) && name2character.TryGetValue(name, out value))
 		{
 			GameObject gameObject = UnityEngine.Object.Instantiate(characterModelPreviewPrefab) as GameObject;
-			SkinnedMeshRenderer componentInChildren = gameObject.GetComponentInChildren<SkinnedMeshRenderer>();
+			SkinnedMeshRenderer componentInChildren = gameObject.GetComponentInChildren<SkinnedMeshRenderer>(true);
 			if (componentInChildren == null) { Destroy(gameObject); return null; }
 			componentInChildren.sharedMaterial = value.material;
 			componentInChildren.sharedMesh = value.mesh;

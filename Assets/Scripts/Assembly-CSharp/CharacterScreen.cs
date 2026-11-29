@@ -248,16 +248,20 @@ public class CharacterScreen : MonoBehaviour
 		Debug.Log("Refreshing character list");
 		foreach (GameObject character in characters)
 		{
+			character.SetActive(false);
 			UnityEngine.Object.Destroy(character);
 		}
 		characters.Clear();
 		foreach (CharacterOverlayHelper characterHelper in characterHelpers)
 		{
+			characterHelper.gameObject.SetActive(false);
 			UnityEngine.Object.Destroy(characterHelper.gameObject);
 		}
 		characterHelpers.Clear();
 		foreach (CharacterOverlayIndex characterIndex in characterIndices)
 		{
+			characterIndex.gameObject.SetActive(false);
+			characterIndex.transform.SetParent(null, false);
 			UnityEngine.Object.Destroy(characterIndex.gameObject);
 		}
 		characterIndices.Clear();

@@ -139,5 +139,6 @@ public class AdvancedSettingsPanel : MonoBehaviour
 			UILabel titleLabel = titleTransform.GetComponent<UILabel>();
 			if (titleLabel != null) titleLabel.text = "Settings";
 		}
+		Localization.instance.ApplyToAllLabels();
 	}
 }

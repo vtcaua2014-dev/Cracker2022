@@ -63,6 +63,7 @@ public class UIMissionHelper : MonoBehaviour
 	private int _cachedMissionSet;
 
 	private bool hasCached;
+	private string cachedLanguage;
 
 	private MissionInfo[] _currentMissions;
 
@@ -109,6 +110,8 @@ public class UIMissionHelper : MonoBehaviour
 
 	private void Update()
 	{
+		string language = Localization.instance.currentLanguage;
+		if (cachedLanguage != language) { cachedLanguage = language; hasCached = false; }
 		_currentMissions = Missions.Instance.GetMissionInfo();
 		if (hasCached)
 		{
@@ -129,8 +132,8 @@ public class UIMissionHelper : MonoBehaviour
 				return;
 			}
 		}
-		MissionLabel2.text = string.Format(_currentMissions[1].template.description, _currentMissions[1].mission.goal, _currentMissions[1].mission.goal - _currentMissions[1].progress);
-		MissionLabel3.text = string.Format(_currentMissions[2].template.description, _currentMissions[2].mission.goal, _currentMissions[2].mission.goal - _currentMissions[2].progress);
+		MissionLabel2.text = string.Format(Localization.instance.Get(_currentMissions[1].template.description), _currentMissions[1].mission.goal, _currentMissions[1].mission.goal - _currentMissions[1].progress);
+		MissionLabel3.text = string.Format(Localization.instance.Get(_currentMissions[2].template.description), _currentMissions[2].mission.goal, _currentMissions[2].mission.goal - _currentMissions[2].progress);
 		MissionCheckBox1.isChecked = _currentMissions[0].complete;
 		MissionCheckBox2.isChecked = _currentMissions[1].complete;
 		MissionCheckBox3.isChecked = _currentMissions[2].complete;
@@ -154,10 +157,10 @@ public class UIMissionHelper : MonoBehaviour
 			}
 		}
 		missionProgressSlider.sliderValue = (float)num / 3f;
-		progressLabel.text = string.Format("{0:0 %}   DONE", (float)num / 3f);
+		progressLabel.text = string.Format(Localization.instance.Get("{0:0 %}   DONE"), (float)num / 3f);
 		if (isMissionScreen)
 		{
-			MissionSetLabel.text = "MISSION SET Number " + PlayerInfo.Instance.missionCompletedSum;
+			MissionSetLabel.text = string.Format(Localization.instance.Get("MISSION SET Number {0}"), PlayerInfo.Instance.missionCompletedSum);
 			if (PlayerInfo.Instance.rawMultiplier == 30)
 			{
 				RewardExplanationLine1.text = "Super";
@@ -198,7 +201,7 @@ public class UIMissionHelper : MonoBehaviour
 		if (_currentMissions[missionArrayNr].complete)
 		{
 			string format = ((_currentMissions[missionArrayNr].mission.goal != 1) ? _currentMissions[missionArrayNr].template.ultraShortDescription : _currentMissions[missionArrayNr].template.ultraShortDescriptionSingle);
-			sendMissionLabel.text = string.Format(format, _currentMissions[missionArrayNr].mission.goal);
+			sendMissionLabel.text = string.Format(Localization.instance.Get(format), _currentMissions[missionArrayNr].mission.goal);
 			sendMissionNumber.text = string.Empty;
 			return;
 		}
@@ -207,21 +210,21 @@ public class UIMissionHelper : MonoBehaviour
 		{
 			if (UIScreenController.Instance.GetTopScreenName() == "PauseUI")
 			{
-				sendMissionLabel.text = string.Format(format2, _currentMissions[missionArrayNr].mission.goal, (int)Game.Instance.GetDuration());
+				sendMissionLabel.text = string.Format(Localization.instance.Get(format2), _currentMissions[missionArrayNr].mission.goal, (int)Game.Instance.GetDuration());
 				hasCached = false;
 			}
 			else
 			{
-				sendMissionLabel.text = string.Format(format2, _currentMissions[missionArrayNr].mission.goal, 0);
+				sendMissionLabel.text = string.Format(Localization.instance.Get(format2), _currentMissions[missionArrayNr].mission.goal, 0);
 			}
 		}
 		else if (_currentMissions[missionArrayNr].mission.type == Missions.MissionType.OneOfEachPowerup)
 		{
-			sendMissionLabel.text = string.Format(format2, _currentMissions[missionArrayNr].mission.goal, oneOfEach);
+			sendMissionLabel.text = string.Format(Localization.instance.Get(format2), _currentMissions[missionArrayNr].mission.goal, oneOfEach);
 		}
 		else
 		{
-			sendMissionLabel.text = string.Format(format2, _currentMissions[missionArrayNr].mission.goal, _currentMissions[missionArrayNr].mission.goal - _currentMissions[missionArrayNr].progress);
+			sendMissionLabel.text = string.Format(Localization.instance.Get(format2), _currentMissions[missionArrayNr].mission.goal, _currentMissions[missionArrayNr].mission.goal - _currentMissions[missionArrayNr].progress);
 		}
 		sendMissionNumber.text = missionArrayNr + 1 + string.Empty;
 	}

@@ -192,7 +192,16 @@ public class BMFont
 
 	public BMGlyph GetGlyph(int index)
 	{
-		return GetGlyph(index, false);
+		BMGlyph glyph = GetGlyph(index, false);
+		if (glyph != null || index < 128 || index > 65535) return glyph;
+		// Old bitmap atlases may lack accented letters. Preserve the stored text,
+		// but draw the base character rather than silently dropping it.
+		string normalized = ((char)index).ToString().Normalize(System.Text.NormalizationForm.FormD);
+		if (normalized.Length > 1 && normalized[0] != index) return GetGlyph(normalized[0], false);
+		if (index == 0x2018 || index == 0x2019) return GetGlyph(39, false);
+		if (index == 0x201C || index == 0x201D) return GetGlyph(34, false);
+		if (index == 0x2013 || index == 0x2014) return GetGlyph(45, false);
+		return null;
 	}
 
 	public BMSymbol GetSymbol(string sequence, bool createIfMissing)

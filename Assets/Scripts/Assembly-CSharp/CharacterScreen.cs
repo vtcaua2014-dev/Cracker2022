@@ -48,6 +48,7 @@ public class CharacterScreen : MonoBehaviour
 	private float _cellWidth;
 
 	private bool _hasShownModel;
+	private string _lastLanguage;
 
 	private Characters.CharacterType _cachedModelType;
 
@@ -300,6 +301,12 @@ public class CharacterScreen : MonoBehaviour
 		if (!_hasInited)
 		{
 			return;
+		}
+		string language = Localization.instance.currentLanguage;
+		if (_lastLanguage != language)
+		{
+			_lastLanguage = language;
+			_OnChangedCurrentlyShownModel();
 		}
 		if (_centerer.centeredObject != null)
 		{

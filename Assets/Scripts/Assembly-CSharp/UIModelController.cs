@@ -61,6 +61,8 @@ public class UIModelController : MonoBehaviour
 
 	public void SelectCurrentModel()
 	{
+		Characters.CharacterType selected = (Characters.CharacterType)_currentlyShownModel;
+		if (!Characters.characterData.ContainsKey(selected) || !PlayerInfo.Instance.IsCollectionComplete(selected)) return;
 		PlayerInfo.Instance.currentCharacter = _currentlyShownModel;
 		PlayerInfo.Instance.SaveIfDirty();
 		if (Game.Instance != null)

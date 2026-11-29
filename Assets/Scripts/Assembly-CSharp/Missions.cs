@@ -1488,7 +1488,7 @@ public class Missions
 
 	static Missions()
 	{
-		Wrapper.DumpMissions();
+		// Keep templates in English; translate when formatting, not at static initialization.
 	}
 
 	public void SkipMission(int missionNumber)
@@ -1509,7 +1509,7 @@ public class Missions
 			if (missionCompleteHandler != null)
 			{
 				string format = ((combinedArray[mission].goal != 1) ? templates[mission].ultraShortDescription : templates[mission].ultraShortDescriptionSingle);
-				missionCompleteHandler(string.Format(format, combinedArray[mission].goal));
+				missionCompleteHandler(string.Format(Localization.instance.Get(format), combinedArray[mission].goal));
 			}
 			bool flag = true;
 			for (int i = 0; i < 3; i++)

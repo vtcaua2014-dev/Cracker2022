@@ -93,7 +93,7 @@ public static class CustomGameSettings
 
 	public static string CurrentSpeedMode
 	{
-		get { return PlayerPrefs.GetString(SpeedModeKey, "1x"); }
+		get { return PlayerPrefs.GetString(SpeedModeKey, "auto"); }
 	}
 
 	public static float SpeedModeMultiplier

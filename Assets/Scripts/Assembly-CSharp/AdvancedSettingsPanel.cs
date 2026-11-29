@@ -33,11 +33,11 @@ public class AdvancedSettingsPanel : MonoBehaviour
 			}
 		}
 		grid.arrangement = UIGrid.Arrangement.Vertical;
-		grid.maxPerLine = 2;
+		grid.maxPerLine = 0;
 		grid.cellWidth = 260f;
-		grid.cellHeight = 65f;
+		grid.cellHeight = 43f;
 		Vector3 gridPos = gridTransform.localPosition;
-		gridTransform.localPosition = new Vector3(-130f, gridPos.y, gridPos.z);
+		gridTransform.localPosition = new Vector3(-92f, gridPos.y, gridPos.z);
 
 		Option[] options = new Option[]
 		{
@@ -67,7 +67,7 @@ public class AdvancedSettingsPanel : MonoBehaviour
 	{
 		GameObject row = NGUITools.AddChild(grid.gameObject, source);
 		row.name = option.icon.ToString("00") + " " + option.title;
-		row.transform.localScale = new Vector3(1f, 0.88f, 1f);
+		row.transform.localScale = new Vector3(0.85f, 0.62f, 1f);
 		SoundButton oldSoundButton = row.GetComponent<SoundButton>();
 		if (oldSoundButton != null) oldSoundButton.enabled = false;
 
@@ -76,7 +76,13 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		GameObject button = buttonTransform.gameObject;
 		UIButtonMessage[] messages = button.GetComponents<UIButtonMessage>();
 		for (int i = 0; i < messages.Length; i++) messages[i].enabled = false;
-		UILabel label = row.GetComponentInChildren<UILabel>(true);
+		UILabel label = buttonTransform.Find("Title").GetComponent<UILabel>();
+		foreach (UILabel other in row.GetComponentsInChildren<UILabel>(true))
+			if (other != label) other.gameObject.SetActive(false);
+		Transform slash = buttonTransform.Find("IconOff");
+		if (slash != null) slash.gameObject.SetActive(false);
+		label.transform.localPosition = new Vector3(40f, 0f, -1f);
+		label.transform.localScale = new Vector3(14f, 22f, 1f);
 		if (label == null) return;
 		label.maxLineCount = 2;
 

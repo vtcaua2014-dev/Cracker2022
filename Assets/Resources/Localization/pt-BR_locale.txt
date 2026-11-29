@@ -1634,3 +1634,15 @@ Tusk Outfit=Tusk Traje
 Curly Outfit=Curly Traje
 Biker Outfit=Biker Traje
 Mountain Outfit=Mountain Traje
+
+Sound ON=Som ligado
+Sound OFF=Som desligado
+Affects all sounds and music=Sons e musica
+SELECTED=SELECIONADO
+Selected=Selecionado
+Characters=Personagens
+Boosts=Melhorias
+RESUME=CONTINUAR
+Settings=Configuracoes
+Tap to play=SurfVT14\nBy Player14
+TAP_TO_PLAY=SurfVT14\nBy Player14

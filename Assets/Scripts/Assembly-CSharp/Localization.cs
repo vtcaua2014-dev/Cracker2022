@@ -125,6 +125,15 @@ public class Localization : MonoBehaviour
 		}
 	}
 
+	private float nextRefresh;
+
+	private void LateUpdate()
+	{
+		if (Time.unscaledTime < nextRefresh) return;
+		nextRefresh = Time.unscaledTime + 0.25f;
+		ApplyToAllLabels();
+	}
+
 	private void Load(TextAsset asset)
 	{
 		CaptureLabelSources();

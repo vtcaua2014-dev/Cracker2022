@@ -40,9 +40,10 @@ public sealed class MovableStopwatchOverlay : MonoBehaviour
 			return;
 		}
 		instance = this;
-		float x = PlayerPrefs.GetFloat(PositionXKey, Screen.width - PanelWidth - 20f);
-		float y = PlayerPrefs.GetFloat(PositionYKey, 20f);
-		panelRect = new Rect(x, y, PanelWidth, PanelHeight);
+		float scale = Mathf.Max(1f, Screen.width / 390f);
+		float x = PlayerPrefs.GetFloat(PositionXKey, Screen.width - PanelWidth * scale - 20f);
+		float y = PlayerPrefs.GetFloat(PositionYKey, Screen.height - Screen.safeArea.yMax + 70f * scale);
+		panelRect = new Rect(x, y, PanelWidth * scale, PanelHeight * scale);
 		ClampPanelToScreen();
 	}
 
@@ -147,7 +148,7 @@ public sealed class MovableStopwatchOverlay : MonoBehaviour
 		labelStyle = new GUIStyle(GUI.skin.label);
 		labelStyle.alignment = TextAnchor.MiddleCenter;
 		labelStyle.fontStyle = FontStyle.Bold;
-		labelStyle.fontSize = Mathf.Clamp(Mathf.RoundToInt(30f * Screen.dpi / 163f), 22, 34);
+		labelStyle.fontSize = Mathf.RoundToInt(30f * Mathf.Max(1f, Screen.width / 390f));
 		labelStyle.normal.textColor = Color.white;
 	}
 
@@ -178,7 +179,7 @@ public sealed class MovableStopwatchOverlay : MonoBehaviour
 	private void ClampPanelToScreen()
 	{
 		panelRect.x = Mathf.Clamp(panelRect.x, 0f, Mathf.Max(0f, Screen.width - panelRect.width));
-		panelRect.y = Mathf.Clamp(panelRect.y, 0f, Mathf.Max(0f, Screen.height - panelRect.height));
+		panelRect.y = Mathf.Clamp(panelRect.y, Screen.height - Screen.safeArea.yMax + 8f, Mathf.Max(Screen.height - Screen.safeArea.yMax + 8f, Screen.height - Screen.safeArea.yMin - panelRect.height));
 	}
 
 	private void OnDestroy()

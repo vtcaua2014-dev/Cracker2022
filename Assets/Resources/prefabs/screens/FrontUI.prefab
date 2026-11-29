@@ -2420,7 +2420,7 @@ MonoBehaviour:
   mPivot: 4
   mDepth: 2
   mFont: {fileID: 114724804207875695, guid: 1b6a4cc8c16b09942ad79600e692a560, type: 2}
-  mText: Tap to play
+  mText: "SurfVT14\nBy Player14"
   mMaxLineWidth: 0
   mEncoding: 0
   mMaxLineCount: 1

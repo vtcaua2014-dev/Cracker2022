@@ -118,7 +118,7 @@ public static class CustomGameSettings
 	private static void ApplyResolution()
 	{
 		float scale = Mathf.Clamp(PlayerPrefs.GetInt(ResolutionKey, 100), 70, 100) / 100f;
-		Camera[] cameras = Object.FindObjectsOfType(typeof(Camera)) as Camera[];
+		Camera[] cameras = Object.FindObjectsOfType<Camera>();
 		if (cameras != null)
 		{
 			for (int i = 0; i < cameras.Length; i++) cameras[i].allowDynamicResolution = true;
@@ -165,7 +165,7 @@ public static class CustomGameSettings
 
 	public static void RefreshCoinVisuals()
 	{
-		Coin[] coins = Object.FindObjectsOfType(typeof(Coin)) as Coin[];
+		Coin[] coins = Object.FindObjectsOfType<Coin>();
 		if (coins == null) return;
 		for (int i = 0; i < coins.Length; i++) coins[i].ApplyVisualSettings();
 	}

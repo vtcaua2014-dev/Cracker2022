@@ -144,7 +144,7 @@ public class Localization : MonoBehaviour
 
 	private void CaptureLabelSources()
 	{
-		UILabel[] labels = Object.FindObjectsOfType(typeof(UILabel)) as UILabel[];
+		UILabel[] labels = Object.FindObjectsOfType<UILabel>();
 		if (labels == null) return;
 		for (int i = 0; i < labels.Length; i++)
 		{
@@ -165,7 +165,7 @@ public class Localization : MonoBehaviour
 
 	private void ApplyTranslations()
 	{
-		UILabel[] labels = Object.FindObjectsOfType(typeof(UILabel)) as UILabel[];
+		UILabel[] labels = Object.FindObjectsOfType<UILabel>();
 		if (labels == null) return;
 		for (int i = 0; i < labels.Length; i++)
 		{

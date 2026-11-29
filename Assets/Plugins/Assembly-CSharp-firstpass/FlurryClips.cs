@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
 
 public class FlurryClips : MonoBehaviour
@@ -147,12 +146,4 @@ public class FlurryClips : MonoBehaviour
 		_onVideoDidFinish = (Action<string>)Delegate.Remove(_onVideoDidFinish, handler);
 	}
 
-	[DllImport("__Internal")]
-	private static extern void fcbridge_initAndEnableVideoAds();
-
-	[DllImport("__Internal")]
-	private static extern bool fcbridge_videoAdIsAvailable(string hook);
-
-	[DllImport("__Internal")]
-	private static extern void fcbridge_openVideoTakeover(string hook, string orientation, string rewardMessage);
 }

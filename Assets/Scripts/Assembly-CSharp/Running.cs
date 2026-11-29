@@ -134,7 +134,7 @@ public class Running : CharacterState
 		while (true)
 		{
 			game.LayTrackChunks();
-			game.currentSpeed = game.currentLevelSpeed;
+			game.currentSpeed = game.currentLevelSpeed * CustomGameSettings.SpeedModeMultiplier;
 			game.HandleControls();
 			character.ApplyGravity();
 			character.MoveForward();

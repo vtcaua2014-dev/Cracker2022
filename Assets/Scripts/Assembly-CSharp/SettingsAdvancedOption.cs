@@ -31,6 +31,7 @@ public class SettingsAdvancedOption : MonoBehaviour
 		case "brightness": CustomGameSettings.SetCoinBrightness(value); break;
 		case "onlyGlow": CustomGameSettings.SetOnlyGlow(value); break;
 		case "fps": CustomGameSettings.SetFrameRate(value); break;
+		case "speed": CustomGameSettings.SetSpeedMode(value); break;
 		}
 
 		if (settingId == "language")
@@ -78,6 +79,7 @@ public class SettingsAdvancedOption : MonoBehaviour
 		case "brightness": return CustomGameSettings.CurrentCoinBrightness;
 		case "onlyGlow": return CustomGameSettings.CurrentOnlyGlow;
 		case "fps": return CustomGameSettings.CurrentFrameRate;
+		case "speed": return CustomGameSettings.CurrentSpeedMode;
 		default: return string.Empty;
 		}
 	}

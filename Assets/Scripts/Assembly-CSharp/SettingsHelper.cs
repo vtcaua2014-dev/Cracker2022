@@ -177,7 +177,7 @@ public class SettingsHelper : MonoBehaviour
 			if (soundRow != null)
 			{
 				advancedSettingsButtonInstance = NGUITools.AddChild(grid.gameObject, soundRow.gameObject);
-				advancedSettingsButtonInstance.name = "4 Advanced Settings";
+				advancedSettingsButtonInstance.name = "4 Settings";
 				SoundButton soundButton = advancedSettingsButtonInstance.GetComponent<SoundButton>();
 				if (soundButton != null) soundButton.enabled = false;
 				Transform buttonTransform = advancedSettingsButtonInstance.transform.Find("Button");
@@ -207,7 +207,7 @@ public class SettingsHelper : MonoBehaviour
 					}
 				}
 				UILabel label = advancedSettingsButtonInstance.GetComponentInChildren<UILabel>(true);
-				if (label != null) label.text = CustomGameSettings.Translate("Advanced settings");
+				if (label != null) label.text = CustomGameSettings.Translate("Settings");
 			}
 		}
 		grid.GetComponent<UIGrid>().repositionNow = true;

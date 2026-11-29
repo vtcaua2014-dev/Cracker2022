@@ -41,13 +41,14 @@ public class AdvancedSettingsPanel : MonoBehaviour
 
 		Option[] options = new Option[]
 		{
-			new Option { id = "language", title = "Language", values = new string[] { "English", "Português (Brasil)", "Español (Latinoamérica)" }, selected = CustomGameSettings.CurrentLanguage, icon = 0 },
+			new Option { id = "language", title = "Language", values = new string[] { "English", "Portugues (Brasil)", "Espanol (Latinoamerica)" }, selected = CustomGameSettings.CurrentLanguage, icon = 0 },
 			new Option { id = "graphics", title = "Graphics", values = new string[] { "Potato/Lite", "Low", "High", "Ultra" }, selected = CustomGameSettings.CurrentGraphicsPreset, icon = 1 },
 			new Option { id = "brightness", title = "Coin brightness", values = new string[] { "50%", "75%", "100%", "125%", "150%" }, selected = CustomGameSettings.CurrentCoinBrightness, icon = 2 },
 			new Option { id = "onlyGlow", title = "Only coin glow", values = new string[] { CustomGameSettings.Translate("Off"), CustomGameSettings.Translate("On") }, selected = CustomGameSettings.CurrentOnlyGlow, icon = 3 },
 			new Option { id = "resolution", title = "Resolution", values = new string[] { "70%", "75%", "80%", "85%", "90%", "95%", "100%" }, selected = CustomGameSettings.CurrentResolution, icon = 4 },
 			new Option { id = "aa", title = "Anti-aliasing", values = new string[] { CustomGameSettings.Translate("Off"), "2x", "4x", "8x" }, selected = CustomGameSettings.CurrentAntiAliasing, icon = 5 },
-			new Option { id = "fps", title = "Frame rate", values = new string[] { "30 FPS", "60 FPS", "120 FPS" }, selected = CustomGameSettings.CurrentFrameRate, icon = 6 }
+			new Option { id = "fps", title = "Frame rate", values = new string[] { "30 FPS", "60 FPS", "120 FPS" }, selected = CustomGameSettings.CurrentFrameRate, icon = 6 },
+			new Option { id = "speed", title = "Speed Mode", values = new string[] { "1x", "1.25x", "1.5x", "2x", "3x", "5x", "auto" }, selected = CustomGameSettings.CurrentSpeedMode, icon = 7 }
 		};
 
 		for (int i = 0; i < options.Length; i++) AddOption(gridTransform, source, options[i], iconTexture);
@@ -57,7 +58,7 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		if (titleTransform != null)
 		{
 			UILabel titleLabel = titleTransform.GetComponent<UILabel>();
-			if (titleLabel != null) titleLabel.text = CustomGameSettings.Translate("Advanced settings");
+			if (titleLabel != null) titleLabel.text = CustomGameSettings.Translate("Settings");
 		}
 		if (Localization.instance != null) Localization.instance.ApplyToAllLabels();
 	}
@@ -128,7 +129,7 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		if (titleTransform != null)
 		{
 			UILabel titleLabel = titleTransform.GetComponent<UILabel>();
-			if (titleLabel != null) titleLabel.text = CustomGameSettings.Translate("Advanced settings");
+			if (titleLabel != null) titleLabel.text = CustomGameSettings.Translate("Settings");
 		}
 	}
 }

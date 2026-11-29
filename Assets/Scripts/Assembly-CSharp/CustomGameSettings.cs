@@ -9,6 +9,10 @@ public static class CustomGameSettings
 	private const string CoinBrightnessKey = "CUSTOM_COIN_BRIGHTNESS";
 	private const string OnlyGlowKey = "CUSTOM_ONLY_COIN_GLOW";
 	private const string FrameRateKey = "CUSTOM_FRAME_RATE";
+	private const string SpeedModeKey = "CUSTOM_SPEED_MODE";
+	private static float nextAutoSpeedChange;
+	private static int autoSpeedIndex;
+	private static readonly float[] autoSpeedValues = new float[] { 1f, 1.25f, 1.5f, 2f, 3f, 5f };
 
 	public static void ApplyStartupSettings()
 	{
@@ -22,6 +26,7 @@ public static class CustomGameSettings
 		QualitySettings.antiAliasing = PlayerPrefs.GetInt(AntiAliasingKey, 0);
 
 		Application.targetFrameRate = PlayerPrefs.GetInt(FrameRateKey, 60);
+		ApplySpeedMode();
 		ApplyResolution();
 	}
 
@@ -31,8 +36,8 @@ public static class CustomGameSettings
 		{
 			switch (PlayerPrefs.GetString(LanguageKey, "en-US_locale"))
 			{
-			case "pt-BR_locale": return "Português (Brasil)";
-			case "es-MX_locale": return "Español (Latinoamérica)";
+			case "pt-BR_locale": return "Portugues (Brasil)";
+			case "es-MX_locale": return "Espanol (Latinoamerica)";
 			default: return "English";
 			}
 		}
@@ -86,11 +91,42 @@ public static class CustomGameSettings
 		get { return PlayerPrefs.GetInt(FrameRateKey, 60) + " FPS"; }
 	}
 
+	public static string CurrentSpeedMode
+	{
+		get { return PlayerPrefs.GetString(SpeedModeKey, "1x"); }
+	}
+
+	public static float SpeedModeMultiplier
+	{
+		get
+		{
+			string mode = CurrentSpeedMode;
+			float multiplier;
+			if (mode == "auto")
+			{
+				if (Time.unscaledTime >= nextAutoSpeedChange)
+				{
+					autoSpeedIndex = (autoSpeedIndex + 1) % autoSpeedValues.Length;
+					nextAutoSpeedChange = Time.unscaledTime + 30f;
+				}
+				return autoSpeedValues[autoSpeedIndex];
+			}
+			if (float.TryParse(mode.Replace("x", string.Empty), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out multiplier)) return Mathf.Clamp(multiplier, 1f, 5f);
+			return 1f;
+		}
+	}
+
+	private static void ApplySpeedMode()
+	{
+		autoSpeedIndex = 0;
+		nextAutoSpeedChange = Time.unscaledTime + 30f;
+	}
+
 	public static void SetLanguage(string value)
 	{
 		string language = "en-US_locale";
-		if (value == "Português (Brasil)") language = "pt-BR_locale";
-		else if (value == "Español (Latinoamérica)") language = "es-MX_locale";
+		if (value == "Portugues (Brasil)") language = "pt-BR_locale";
+		else if (value == "Espanol (Latinoamerica)") language = "es-MX_locale";
 		PlayerPrefs.SetString(LanguageKey, language);
 		PlayerPrefs.Save();
 		Localization.instance.currentLanguage = language;
@@ -104,6 +140,8 @@ public static class CustomGameSettings
 		else if (value == "Potato/Lite") quality = 3;
 		PlayerPrefs.SetInt(GraphicsPresetKey, quality);
 		PlayerPrefs.Save();
+		QualitySettings.SetQualityLevel(quality, true);
+		QualitySettings.antiAliasing = PlayerPrefs.GetInt(AntiAliasingKey, 0);
 	}
 
 	public static void SetResolution(string value)
@@ -163,6 +201,14 @@ public static class CustomGameSettings
 		Application.targetFrameRate = rate;
 	}
 
+	public static void SetSpeedMode(string value)
+	{
+		if (value != "1x" && value != "1.25x" && value != "1.5x" && value != "2x" && value != "3x" && value != "5x" && value != "auto") return;
+		PlayerPrefs.SetString(SpeedModeKey, value);
+		PlayerPrefs.Save();
+		ApplySpeedMode();
+	}
+
 	public static void RefreshCoinVisuals()
 	{
 		Coin[] coins = Object.FindObjectsOfType<Coin>();
@@ -178,14 +224,16 @@ public static class CustomGameSettings
 			switch (english)
 			{
 			case "Language": return "Idioma";
-			case "Graphics": return "Gráficos";
+			case "Graphics": return "Graficos";
 			case "Coin brightness": return "Brilho das moedas";
 			case "Only coin glow": return "Somente brilho das moedas";
-			case "Resolution": return "Resolução";
+			case "Resolution": return "Resolucao";
 			case "Anti-aliasing": return "Anti-serrilhamento";
 			case "Frame rate": return "Taxa de quadros";
-			case "Restart required": return "Requer reinício";
-			case "Advanced settings": return "Configurações avançadas";
+			case "Restart required": return "Requer reinicio";
+			case "Advanced settings": return "Configuracoes avancadas";
+			case "Settings": return "Configuracoes";
+			case "Speed Mode": return "Modo de velocidade";
 			case "On": return "Ligado";
 			case "Off": return "Desligado";
 			}
@@ -195,14 +243,16 @@ public static class CustomGameSettings
 			switch (english)
 			{
 			case "Language": return "Idioma";
-			case "Graphics": return "Gráficos";
+			case "Graphics": return "Graficos";
 			case "Coin brightness": return "Brillo de monedas";
 			case "Only coin glow": return "Solo brillo de monedas";
-			case "Resolution": return "Resolución";
+			case "Resolution": return "Resolucion";
 			case "Anti-aliasing": return "Antialiasing";
 			case "Frame rate": return "Fotogramas por segundo";
-			case "Restart required": return "Requiere reiniciar";
-			case "Advanced settings": return "Configuración avanzada";
+			case "Restart required": return "Requiere reinicio";
+			case "Advanced settings": return "Configuracion avanzada";
+			case "Settings": return "Configuracion";
+			case "Speed Mode": return "Modo de velocidad";
 			case "On": return "Activado";
 			case "Off": return "Desactivado";
 			}

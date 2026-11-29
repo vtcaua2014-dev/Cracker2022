@@ -73,12 +73,34 @@ public abstract class DeviceStopwatchBase : MonoBehaviour
         }
     }
 
+    // Q toggles the timer; R resets it. Shared by LiveSplit, FS and Chrono.
+    // KeyDown avoids repeating the action every rendered frame while a key is held.
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Q))
+            ToggleTimer();
+        if (Input.GetKeyDown(KeyCode.R))
+            ResetTimer();
+    }
+
+    private void ToggleTimer()
+    {
+        if (watch.IsRunning) watch.Stop();
+        else watch.Start();
+    }
+
+    private void ResetTimer()
+    {
+        watch.Reset();
+        lastTap = double.NegativeInfinity;
+    }
+
     private void Tap()
     {
         double now = (double)Stopwatch.GetTimestamp() / Stopwatch.Frequency;
-        if (now - lastTap <= 0.28) { watch.Reset(); lastTap = double.NegativeInfinity; return; }
+        if (now - lastTap <= 0.28) { ResetTimer(); return; }
         lastTap = now;
-        if (watch.IsRunning) watch.Stop(); else watch.Start();
+        ToggleTimer();
     }
 
     protected GUIStyle TextStyle(int size, TextAnchor alignment, Color color)

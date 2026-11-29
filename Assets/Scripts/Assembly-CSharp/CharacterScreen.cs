@@ -134,7 +134,7 @@ public class CharacterScreen : MonoBehaviour
 			}
 			else
 			{
-				stickerDayLabel.text = string.Format("{0:0} DAY{1}", timeToExpire.Days, (timeToExpire.Days == 1) ? string.Empty : "S");
+				stickerDayLabel.text = string.Format(Localization.instance.Get(timeToExpire.Days == 1 ? "{0} DAY" : "{0} DAYS"), timeToExpire.Days);
 				stickerLeftLabel.text = "LEFT";
 			}
 		}
@@ -168,7 +168,8 @@ public class CharacterScreen : MonoBehaviour
 			GameObject characterModelPreview = CharacterModelPreviewFactory.Instance.GetCharacterModelPreview(item2.Key.ToString());
 			if (characterModelPreview == null)
 			{
-				characterModelPreview = CharacterModelPreviewFactory.Instance.GetCharacterModelPreview(Characters.CharacterType.yutani.ToString());
+				Debug.LogWarning("Skipping missing character preview: " + item2.Key);
+				continue;
 			}
 			characterModelPreview.name = string.Format("{0:000}{1}", num, item2.Key.ToString());
 			characters.Add(characterModelPreview);
@@ -191,17 +192,17 @@ public class CharacterScreen : MonoBehaviour
 		Utility.SetLayerRecursively(overlayParent.transform, 28);
 		characterGrid.SendMessage("Start");
 		characterGrid.Reposition();
-		int num2 = 0;
-		Characters.CharacterType currentCharacter = (Characters.CharacterType)PlayerInfo.Instance.currentCharacter;
-		using (List<KeyValuePair<Characters.CharacterType, Characters.Model>>.Enumerator enumerator3 = list.GetEnumerator())
-		{
-			while (enumerator3.MoveNext() && currentCharacter != enumerator3.Current.Key)
-			{
-				num2++;
-			}
-		}
-		_centerer.CenterOnTransform(characterIndices[num2].transform, true);
+		int num2 = FindVisibleIndex((Characters.CharacterType)PlayerInfo.Instance.currentCharacter);
+		_hasShownModel = false;
+		if (num2 < 0 && characterIndices.Count > 0) num2 = 0;
 		UIModelController.Instance.ActivateCharacterModel();
+		if (num2 >= 0)
+		{
+			_centerer.CenterOnTransform(characterIndices[num2].transform, true);
+			_cachedModelType = characterHelpers[num2].GetCharacterType();
+			UIModelController.Instance.ShowMenuModel(_cachedModelType);
+			_hasShownModel = true;
+		}
 		float num3 = Mathf.Abs(characterScrollAnchor.transform.localPosition.x);
 		for (int i = 0; i < characters.Count; i++)
 		{
@@ -210,6 +211,11 @@ public class CharacterScreen : MonoBehaviour
 			float num6 = Mathf.SmoothStep(10f, 7f, num4 / num5);
 			characters[i].transform.localScale = Vector3.one * num6;
 		}
+	}
+
+	private int FindVisibleIndex(Characters.CharacterType type)
+	{
+		return characterHelpers.FindIndex(helper => helper.GetCharacterType() == type);
 	}
 
 	private void RefreshCharacters()
@@ -224,8 +230,9 @@ public class CharacterScreen : MonoBehaviour
 				list.Add(new KeyValuePair<Characters.CharacterType, Characters.Model>(item, value));
 			}
 		}
-		bool flag = false;
-		for (int i = 0; i < characterHelpers.Count; i++)
+		list.RemoveAll(item => !CharacterModelPreviewFactory.Instance.HasPreview(item.Key.ToString()));
+		bool flag = list.Count != characterHelpers.Count;
+		for (int i = 0; !flag && i < characterHelpers.Count; i++)
 		{
 			if (list[i].Key != characterHelpers[i].GetCharacterType())
 			{
@@ -256,7 +263,7 @@ public class CharacterScreen : MonoBehaviour
 		foreach (Transform item2 in characterGrid.transform)
 		{
 			item2.gameObject.active = false;
-			UnityEngine.Object.Destroy(item2);
+			UnityEngine.Object.Destroy(item2.gameObject);
 		}
 		overlayParent.transform.localPosition = Vector3.zero;
 		characterScrollAnchor.transform.localPosition = new Vector3(0f, characterScrollAnchor.transform.localPosition.y, characterScrollAnchor.transform.localPosition.z);
@@ -272,10 +279,19 @@ public class CharacterScreen : MonoBehaviour
 	{
 		bool flag = _centerer.CenterOnClosestChildAtPosition(pos);
 		Debug.Log("was focused " + flag);
-		if (flag && PlayerInfo.Instance.IsCollectionComplete((Characters.CharacterType)UIModelController.Instance.currentlyShownModel))
+		if (flag && _centerer.centeredObject != null)
 		{
-			UIModelController.Instance.SelectCurrentModel();
-			NGUITools.PlaySound(selectSound);
+			CharacterOverlayIndex entry = _centerer.centeredObject.GetComponent<CharacterOverlayIndex>();
+			if (entry == null || entry.index < 0 || entry.index >= characterHelpers.Count) return;
+			Characters.CharacterType type = characterHelpers[entry.index].GetCharacterType();
+			UIModelController.Instance.ShowMenuModel(type);
+			_cachedModelType = type;
+			_hasShownModel = true;
+			if (PlayerInfo.Instance.IsCollectionComplete(type))
+			{
+				UIModelController.Instance.SelectCurrentModel();
+				NGUITools.PlaySound(selectSound);
+			}
 		}
 	}
 
@@ -287,40 +303,22 @@ public class CharacterScreen : MonoBehaviour
 		}
 		if (_centerer.centeredObject != null)
 		{
-			int index = _centerer.centeredObject.GetComponent<CharacterOverlayIndex>().index;
-			Characters.CharacterType characterType = characterHelpers[index].GetCharacterType();
-			if (!_hasShownModel)
+			CharacterOverlayIndex entry = _centerer.centeredObject.GetComponent<CharacterOverlayIndex>();
+			if (entry != null && entry.index >= 0 && entry.index < characterHelpers.Count)
 			{
-				UIModelController.Instance.ShowMenuModel((Characters.CharacterType)PlayerInfo.Instance.currentCharacter);
-				int num = 0;
-				Characters.CharacterType currentCharacter = (Characters.CharacterType)PlayerInfo.Instance.currentCharacter;
-				using (Dictionary<Characters.CharacterType, Characters.Model>.Enumerator enumerator = Characters.characterData.GetEnumerator())
-				{
-					while (enumerator.MoveNext() && currentCharacter != enumerator.Current.Key)
-					{
-						num++;
-					}
-				}
-				_centerer.CenterOnTransform(characterHelpers[num].transform, true);
-				_cachedModelType = characterType;
-				_hasShownModel = true;
-			}
-			else if (_cachedModelType != characterType)
-			{
-				if (_centerer.characterWasClicked)
+				int index = entry.index;
+				Characters.CharacterType characterType = characterHelpers[index].GetCharacterType();
+				if (!_hasShownModel || _cachedModelType != characterType)
 				{
 					_cachedModelType = characterType;
+					_hasShownModel = true;
 					UIModelController.Instance.ShowMenuModel(characterType);
 					characterHelpers[index].SelectedInMenu();
 				}
-				else if (characters[index].transform.localScale == Vector3.one * 10f)
-				{
-					_cachedModelType = characterType;
-					UIModelController.Instance.ShowMenuModel(characterType);
-					characterHelpers[index].SelectedInMenu();
-				}
+				_centerer.CharacterFocusedFromClick();
 			}
 		}
+
 		float num2 = -1f * characterScrollAnchor.transform.localPosition.x;
 		for (int i = 0; i < characters.Count; i++)
 		{

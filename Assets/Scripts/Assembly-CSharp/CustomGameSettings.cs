@@ -21,9 +21,7 @@ public static class CustomGameSettings
 		localization.currentLanguage = language;
 
 		int quality = Mathf.Clamp(PlayerPrefs.GetInt(GraphicsPresetKey, 2), 0, 3);
-		QualitySettings.SetQualityLevel(quality, true);
-		PlayerPrefs.SetInt("CUSTOM_GRAPHICS_APPLIED", quality);
-		QualitySettings.antiAliasing = PlayerPrefs.GetInt(AntiAliasingKey, 0);
+		ApplyGraphics(quality);
 
 		Application.targetFrameRate = PlayerPrefs.GetInt(FrameRateKey, 60);
 		ApplySpeedMode();
@@ -36,11 +34,29 @@ public static class CustomGameSettings
 		{
 			switch (PlayerPrefs.GetString(LanguageKey, "en-US_locale"))
 			{
-			case "pt-BR_locale": return "Portugues (Brasil)";
-			case "es-MX_locale": return "Espanol (Latinoamerica)";
+			case "pt-BR_locale": return "Português (Brasil)";
+			case "es-MX_locale": return "Español (Latinoamérica)";
 			default: return "English";
 			}
 		}
+	}
+
+	public static int GraphicsLevel
+	{
+		get { return Mathf.Clamp(PlayerPrefs.GetInt(GraphicsPresetKey, 2), 0, 3); }
+	}
+
+	private static int DefaultAA { get { return GraphicsLevel == 0 ? 4 : GraphicsLevel == 1 ? 2 : 0; } }
+	private static int DefaultResolution { get { return GraphicsLevel >= 3 ? 70 : GraphicsLevel == 2 ? 85 : 100; } }
+
+	private static void ApplyGraphics(int quality)
+	{
+		QualitySettings.SetQualityLevel(quality, true);
+		QualitySettings.antiAliasing = PlayerPrefs.GetInt(AntiAliasingKey, DefaultAA);
+		QualitySettings.vSyncCount = 0;
+		QualitySettings.masterTextureLimit = quality == 0 ? 0 : quality == 1 ? 0 : quality == 2 ? 1 : 2;
+		QualitySettings.anisotropicFiltering = quality == 0 ? AnisotropicFiltering.ForceEnable : quality == 3 ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
+		PlayerPrefs.SetInt("CUSTOM_GRAPHICS_APPLIED", quality);
 	}
 
 	public static string CurrentGraphicsPreset
@@ -64,14 +80,14 @@ public static class CustomGameSettings
 
 	public static string CurrentResolution
 	{
-		get { return PlayerPrefs.GetInt(ResolutionKey, 100) + "%"; }
+		get { return PlayerPrefs.GetInt(ResolutionKey, DefaultResolution) + "%"; }
 	}
 
 	public static string CurrentAntiAliasing
 	{
 		get
 		{
-			int value = PlayerPrefs.GetInt(AntiAliasingKey, 0);
+			int value = PlayerPrefs.GetInt(AntiAliasingKey, DefaultAA);
 			return value == 0 ? Translate("Off") : value + "x";
 		}
 	}
@@ -125,8 +141,8 @@ public static class CustomGameSettings
 	public static void SetLanguage(string value)
 	{
 		string language = "en-US_locale";
-		if (value == "Portugues (Brasil)") language = "pt-BR_locale";
-		else if (value == "Espanol (Latinoamerica)") language = "es-MX_locale";
+		if (value == "Português (Brasil)" || value == "Portugues (Brasil)") language = "pt-BR_locale";
+		else if (value == "Español (Latinoamérica)" || value == "Espanol (Latinoamerica)") language = "es-MX_locale";
 		PlayerPrefs.SetString(LanguageKey, language);
 		PlayerPrefs.Save();
 		Localization.instance.currentLanguage = language;
@@ -139,9 +155,12 @@ public static class CustomGameSettings
 		else if (value == "High") quality = 1;
 		else if (value == "Potato/Lite") quality = 3;
 		PlayerPrefs.SetInt(GraphicsPresetKey, quality);
+		// Selecting a preset restores its recommended defaults. Manual controls can override them afterwards.
+		PlayerPrefs.DeleteKey(AntiAliasingKey);
+		PlayerPrefs.DeleteKey(ResolutionKey);
 		PlayerPrefs.Save();
-		QualitySettings.SetQualityLevel(quality, true);
-		QualitySettings.antiAliasing = PlayerPrefs.GetInt(AntiAliasingKey, 0);
+		ApplyGraphics(quality);
+		ApplyResolution();
 	}
 
 	public static void SetResolution(string value)
@@ -155,11 +174,12 @@ public static class CustomGameSettings
 
 	private static void ApplyResolution()
 	{
-		float scale = Mathf.Clamp(PlayerPrefs.GetInt(ResolutionKey, 100), 70, 100) / 100f;
+		float scale = Mathf.Clamp(PlayerPrefs.GetInt(ResolutionKey, DefaultResolution), 70, 100) / 100f;
 		Camera[] cameras = Object.FindObjectsOfType<Camera>();
 		if (cameras != null)
 		{
-			for (int i = 0; i < cameras.Length; i++) cameras[i].allowDynamicResolution = true;
+			for (int i = 0; i < cameras.Length; i++)
+				cameras[i].allowDynamicResolution = cameras[i].GetComponent<UICamera>() == null;
 		}
 		ScalableBufferManager.ResizeBuffers(scale, scale);
 	}
@@ -218,45 +238,6 @@ public static class CustomGameSettings
 
 	public static string Translate(string english)
 	{
-		string lang = PlayerPrefs.GetString(LanguageKey, "en-US_locale");
-		if (lang == "pt-BR_locale")
-		{
-			switch (english)
-			{
-			case "Language": return "Idioma";
-			case "Graphics": return "Graficos";
-			case "Coin brightness": return "Brilho das moedas";
-			case "Only coin glow": return "Somente brilho das moedas";
-			case "Resolution": return "Resolucao";
-			case "Anti-aliasing": return "Anti-serrilhamento";
-			case "Frame rate": return "Taxa de quadros";
-			case "Restart required": return "Requer reinicio";
-			case "Advanced settings": return "Configuracoes avancadas";
-			case "Settings": return "Configuracoes";
-			case "Speed Mode": return "Modo de velocidade";
-			case "On": return "Ligado";
-			case "Off": return "Desligado";
-			}
-		}
-		else if (lang == "es-MX_locale")
-		{
-			switch (english)
-			{
-			case "Language": return "Idioma";
-			case "Graphics": return "Graficos";
-			case "Coin brightness": return "Brillo de monedas";
-			case "Only coin glow": return "Solo brillo de monedas";
-			case "Resolution": return "Resolucion";
-			case "Anti-aliasing": return "Antialiasing";
-			case "Frame rate": return "Fotogramas por segundo";
-			case "Restart required": return "Requiere reinicio";
-			case "Advanced settings": return "Configuracion avanzada";
-			case "Settings": return "Configuracion";
-			case "Speed Mode": return "Modo de velocidad";
-			case "On": return "Activado";
-			case "Off": return "Desactivado";
-			}
-		}
-		return english;
+		return Localization.instance.Get(english);
 	}
 }

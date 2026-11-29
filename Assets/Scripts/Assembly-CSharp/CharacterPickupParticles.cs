@@ -72,7 +72,7 @@ public class CharacterPickupParticles : MonoBehaviour
 			CoinPickup.minPitch = Mathf.Pow(2f, (float)pentatonicScale[coinStairway % pentatonicScale.Length] / 12f) * 0.5f;
 		}
 		So.Instance.playSound(CoinPickup);
-		DoCoinEFX();
+		if (CustomGameSettings.GraphicsLevel < 3) DoCoinEFX();
 	}
 
 	private void DoCoinEFX()
@@ -90,7 +90,7 @@ public class CharacterPickupParticles : MonoBehaviour
 
 	public void PickedUpDefaultPowerUp()
 	{
-		DoCoinEFX();
+		if (CustomGameSettings.GraphicsLevel < 2) DoCoinEFX();
 		float zAngle = UnityEngine.Random.Range(0f, 360f);
 		PowerUpEFX.transform.Rotate(0f, 0f, zAngle);
 		PlayPickupAnimation(PowerUpEFX);

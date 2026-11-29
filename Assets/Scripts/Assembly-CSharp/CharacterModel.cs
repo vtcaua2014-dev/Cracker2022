@@ -57,7 +57,7 @@ public class CharacterModel : MonoBehaviour
 
 	public void Awake()
 	{
-		models = GetComponentsInChildren<SkinnedMeshRenderer>();
+		models = GetComponentsInChildren<SkinnedMeshRenderer>(true);
 		modelNames = new string[models.Length];
 		modelLookupTable = new Dictionary<string, SkinnedMeshRenderer>();
 		for (int i = 0; i < models.Length; i++)
@@ -65,10 +65,10 @@ public class CharacterModel : MonoBehaviour
 			SkinnedMeshRenderer skinnedMeshRenderer = models[i];
 			string text = skinnedMeshRenderer.gameObject.name;
 			modelNames[i] = text;
-			modelLookupTable.Add(text, skinnedMeshRenderer);
+			if (!modelLookupTable.ContainsKey(text)) modelLookupTable.Add(text, skinnedMeshRenderer);
 		}
-		Characters.Model model = Characters.characterData[(Characters.CharacterType)PlayerInfo.Instance.currentCharacter];
-		if (PlayerInfo.Instance.GetCollectedTokens((Characters.CharacterType)PlayerInfo.Instance.currentCharacter) < model.Price)
+		Characters.CharacterType selected = (Characters.CharacterType)PlayerInfo.Instance.currentCharacter;
+		if (!Characters.characterData.ContainsKey(selected) || !PlayerInfo.Instance.IsCollectionComplete(selected) || !modelLookupTable.ContainsKey(selected.ToString()))
 		{
 			Debug.LogWarning("CharacterModel: Resetting to jake/slick because of likely exploit", this);
 			PlayerInfo.Instance.currentCharacter = 0;

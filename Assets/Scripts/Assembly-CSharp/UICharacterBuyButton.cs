@@ -70,7 +70,7 @@ public class UICharacterBuyButton : MonoBehaviour
 			{
 				timeSpan = TimeSpan.Zero;
 			}
-			expireTimeLabel.text = string.Format("{0:0} day{1} {2:00}:{3:00}:{4:00}", timeSpan.Days, (timeSpan.Days == 1) ? string.Empty : "s", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds);
+			expireTimeLabel.text = string.Format(Localization.instance.Get(timeSpan.Days == 1 ? "{0} day {1:00}:{2:00}:{3:00}" : "{0} days {1:00}:{2:00}:{3:00}"), timeSpan.Days, timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds);
 		}
 	}
 
@@ -93,13 +93,13 @@ public class UICharacterBuyButton : MonoBehaviour
 		expirePriceLabel.text = price.ToString();
 		if (model.characterSeason != PlayerInfo.Season.none)
 		{
-			TimeSpan timeSpan = ThemeManager.Instance.themeForSeason(Characters.characterData[_currentCharacter].characterSeason).TimeToExpire;
+			_currentCharacter = currentlyShownModel;
+			TimeSpan timeSpan = ThemeManager.Instance.themeForSeason(model.characterSeason).TimeToExpire;
 			if (timeSpan < TimeSpan.Zero)
 			{
 				timeSpan = TimeSpan.Zero;
 			}
-			_currentCharacter = currentlyShownModel;
-			expireTimeLabel.text = string.Format("{0:0} day{1} {2:00}:{3:00}:{4:00}", timeSpan.Days, (timeSpan.Days == 1) ? string.Empty : "s", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds);
+			expireTimeLabel.text = string.Format(Localization.instance.Get(timeSpan.Days == 1 ? "{0} day {1:00}:{2:00}:{3:00}" : "{0} days {1:00}:{2:00}:{3:00}"), timeSpan.Days, timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds);
 			expireTimeLabel.gameObject.active = true;
 			expirePriceLabel.gameObject.active = true;
 			expirePriceLabel.enabled = true;

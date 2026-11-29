@@ -1222,7 +1222,7 @@ Run vs people from your country=Run vs people from your country
 Earn Coins when friends play=Earn Coins when friends play
 Gain help from your friends=Gain help from your friends
 Get Coin Bags for friend runs=Get Coin Bags for friend runs
-Friend does 50 runs = You get a Bag=Friend does 50 runs = You get a Bag
+Friend does 50 runs= You get a Bag=Friend does 50 runs = You get a Bag
 Up to 350 Coins in each Bag=Up to 350 Coins in each Bag
 Collect Coins in the Top Run menu=Collect Coins in the Top Run menu
 Show Missions=Show Missions
@@ -1231,7 +1231,7 @@ Extreme challenges to master=Extreme challenges to master
 Do you have what it takes?=Do you have what it takes?
 Complete 3 Missions to get reward=Complete 3 Missions to get reward
 Get Super Mystery Box!=Get Super Mystery Box!
-More items = Bigger Coin wins!=More items = Bigger Coin wins!
+More items= Bigger Coin wins!=More items = Bigger Coin wins!
 Play with Friends!=Play with Friends!
 We'll never post without your permission=We'll never post without your permission
 Discover who else is playing=Discover who else is playing
@@ -1254,7 +1254,7 @@ Finish 3 Missions to boost Multiplier=Finish 3 Missions to boost Multiplier
 Get higher Score Multiplier=Get higher Score Multiplier
 All the way to Score Multiplier x30=All the way to Score Multiplier x30
 Rule your High Scores List=Rule your High Scores List
-Better Multiplier = Better High Score=Better Multiplier = Better High Score
+Better Multiplier= Better High Score=Better Multiplier = Better High Score
 Get Higher Scores!=Get Higher Scores!
 The Surfers are visiting Florida=The Surfers are visiting Florida
 Surf along the sunny beaches of Miami=Surf along the sunny beaches of Miami
@@ -1634,3 +1634,31 @@ Tusk Outfit=Tusk Outfit
 Curly Outfit=Curly Outfit
 Biker Outfit=Biker Outfit
 Mountain Outfit=Mountain Outfit
+Graphics=Graphics
+Coin brightness=Coin brightness
+Only coin glow=Only coin glow
+Frame rate=Frame rate
+Restart required=Restart required
+Advanced settings=Advanced settings
+Speed Mode=Speed Mode
+Potato/Lite=Potato/Lite
+Ultra=Ultra
+auto=auto
+Sound ON=Sound ON
+Sound OFF=Sound OFF
+Affects all sounds and music=Affects all sounds and music
+Selected=Selected
+Tap to play=SurfVT14\nBy Player14
+TAP_TO_PLAY=SurfVT14\nBy Player14
+SurfVT14\nBy Player14=SurfVT14\nBy Player14
+LAST=LAST
+DAY=DAY
+LEFT=LEFT
+{0} DAY={0} DAY
+{0} DAYS={0} DAYS
+{0} day {1:00}:{2:00}:{3:00}={0} day {1:00}:{2:00}:{3:00}
+{0} days {1:00}:{2:00}:{3:00}={0} days {1:00}:{2:00}:{3:00}
+Seasonal=Seasonal
+This is a pre buy character description.=This is a pre buy character description.
+This is a post buy character description=This is a post buy character description
+Zombie Jake only appears during Halloween. Get him now.=Zombie Jake only appears during Halloween. Get him now.

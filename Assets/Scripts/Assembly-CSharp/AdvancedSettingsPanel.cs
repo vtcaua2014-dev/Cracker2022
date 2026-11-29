@@ -41,7 +41,7 @@ public class AdvancedSettingsPanel : MonoBehaviour
 
 		Option[] options = new Option[]
 		{
-			new Option { id = "language", title = "Language", values = new string[] { "English", "Portugues (Brasil)", "Espanol (Latinoamerica)" }, selected = CustomGameSettings.CurrentLanguage, icon = 0 },
+			new Option { id = "language", title = "Language", values = new string[] { "English", "Português (Brasil)", "Español (Latinoamérica)" }, selected = CustomGameSettings.CurrentLanguage, icon = 0 },
 			new Option { id = "graphics", title = "Graphics", values = new string[] { "Potato/Lite", "Low", "High", "Ultra" }, selected = CustomGameSettings.CurrentGraphicsPreset, icon = 1 },
 			new Option { id = "brightness", title = "Coin brightness", values = new string[] { "50%", "75%", "100%", "125%", "150%" }, selected = CustomGameSettings.CurrentCoinBrightness, icon = 2 },
 			new Option { id = "onlyGlow", title = "Only coin glow", values = new string[] { CustomGameSettings.Translate("Off"), CustomGameSettings.Translate("On") }, selected = CustomGameSettings.CurrentOnlyGlow, icon = 3 },
@@ -58,7 +58,7 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		if (titleTransform != null)
 		{
 			UILabel titleLabel = titleTransform.GetComponent<UILabel>();
-			if (titleLabel != null) titleLabel.text = CustomGameSettings.Translate("Settings");
+			if (titleLabel != null) titleLabel.text = "Settings";
 		}
 		if (Localization.instance != null) Localization.instance.ApplyToAllLabels();
 	}
@@ -76,7 +76,9 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		GameObject button = buttonTransform.gameObject;
 		UIButtonMessage[] messages = button.GetComponents<UIButtonMessage>();
 		for (int i = 0; i < messages.Length; i++) messages[i].enabled = false;
-		UILabel label = buttonTransform.Find("Title").GetComponent<UILabel>();
+		Transform labelTransform = buttonTransform.Find("Title");
+		UILabel label = labelTransform != null ? labelTransform.GetComponent<UILabel>() : null;
+		if (label == null) return;
 		foreach (UILabel other in row.GetComponentsInChildren<UILabel>(true))
 			if (other != label) other.gameObject.SetActive(false);
 		Transform slash = buttonTransform.Find("IconOff");
@@ -107,7 +109,7 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		UIPopupList popup = button.AddComponent<UIPopupList>();
 		popup.atlas = atlas;
 		popup.font = label.font;
-		popup.textLabel = label;
+		popup.textLabel = null;
 		popup.backgroundSprite = "whitebox";
 		popup.highlightSprite = "button_fill_selected";
 		popup.backgroundColor = new Color(0.08f, 0.19f, 0.36f, 0.98f);
@@ -117,8 +119,8 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		popup.textScale = 0.8f;
 		popup.position = UIPopupList.Position.Auto;
 		popup.items.Clear();
-		for (int i = 0; i < option.values.Length; i++) popup.items.Add(option.values[i]);
-		popup.selection = option.selected;
+		for (int i = 0; i < option.values.Length; i++) popup.items.Add(option.id == "graphics" || option.id == "speed" ? CustomGameSettings.Translate(option.values[i]) : option.values[i]);
+		popup.selection = option.id == "graphics" || option.id == "speed" ? CustomGameSettings.Translate(option.selected) : option.selected;
 
 		SettingsAdvancedOption receiver = button.AddComponent<SettingsAdvancedOption>();
 		receiver.Initialize(option.id, option.title, label);
@@ -135,7 +137,7 @@ public class AdvancedSettingsPanel : MonoBehaviour
 		if (titleTransform != null)
 		{
 			UILabel titleLabel = titleTransform.GetComponent<UILabel>();
-			if (titleLabel != null) titleLabel.text = CustomGameSettings.Translate("Settings");
+			if (titleLabel != null) titleLabel.text = "Settings";
 		}
 	}
 }

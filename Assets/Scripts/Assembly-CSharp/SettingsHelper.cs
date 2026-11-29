@@ -207,7 +207,7 @@ public class SettingsHelper : MonoBehaviour
 					}
 				}
 				UILabel label = advancedSettingsButtonInstance.GetComponentInChildren<UILabel>(true);
-				if (label != null) label.text = CustomGameSettings.Translate("Settings");
+				if (label != null) label.text = "Settings";
 			}
 		}
 		grid.GetComponent<UIGrid>().repositionNow = true;

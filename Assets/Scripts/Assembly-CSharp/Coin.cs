@@ -71,6 +71,14 @@ public class Coin : MonoBehaviour
 			color.b *= brightness;
 			block.SetColor("_TintColor", color);
 		}
+		if (material.HasProperty("_MainColor"))
+		{
+			Color color = material.GetColor("_MainColor");
+			color.r *= brightness;
+			color.g *= brightness;
+			color.b *= brightness;
+			block.SetColor("_MainColor", color);
+		}
 		if (material.HasProperty("_EmissionColor"))
 		{
 			Color color = material.GetColor("_EmissionColor");

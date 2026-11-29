@@ -101,7 +101,7 @@ public class CharacterOverlayHelper : MonoBehaviour
 
 	private void LateUpdate()
 	{
-		if (_hasInited)
+		if (_hasInited && _headTransform != null && _chestTransform != null && _3DClipCam != null && _2DOverlayCam != null)
 		{
 			Vector3 position = new Vector3(_chestTransform.position.x, _headTransform.position.y * yOffset, _chestTransform.position.z);
 			Vector3 position2 = _3DClipCam.WorldToScreenPoint(position);

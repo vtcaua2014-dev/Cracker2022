@@ -693,7 +693,7 @@ public class Game : MonoBehaviour
             }
 
             // Space or left mouse button as tap (will still respect double-tap timing)
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
+            if (Input.GetKeyDown(KeyCode.Space) || (!Application.isMobilePlatform && Input.GetMouseButtonDown(0)))
             {
                 HandleTap();
             }

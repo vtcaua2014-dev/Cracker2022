@@ -26,6 +26,8 @@ public class Coin : MonoBehaviour
 	// Keep gameplay colliders and Pickup active: Only Glow is a visual option.
 	private readonly System.Collections.Generic.Dictionary<Renderer, bool> originalVisibility =
 		new System.Collections.Generic.Dictionary<Renderer, bool>();
+	private readonly System.Collections.Generic.Dictionary<Glow, bool> originalGlowEnabled =
+		new System.Collections.Generic.Dictionary<Glow, bool>();
 
 	public void ApplyVisualSettings()
 	{
@@ -51,7 +53,12 @@ public class Coin : MonoBehaviour
 
 		Glow[] glows = GetComponentsInChildren<Glow>(true);
 		for (int i = 0; i < glows.Length; i++)
-			if (glows[i] != null) glows[i].enabled = true;
+		{
+			Glow glow = glows[i];
+			if (glow == null) continue;
+			if (!originalGlowEnabled.ContainsKey(glow)) originalGlowEnabled.Add(glow, glow.enabled);
+			glow.enabled = onlyGlow || originalGlowEnabled[glow];
+		}
 	}
 
 	private bool IsGlowRenderer(Transform node)

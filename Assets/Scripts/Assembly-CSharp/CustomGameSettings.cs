@@ -13,7 +13,6 @@ public static class CustomGameSettings
 	private static float nextAutoSpeedChange;
 	private static int lastAppliedQuality = -1;
 	private static GraphicsPresetRuntime graphicsRuntime;
-	private static DeviceTimerIdentifier deviceTimer;
 	private static int autoSpeedIndex;
 	private static readonly float[] autoSpeedValues = new float[] { 1f, 1.25f, 1.5f, 2f, 3f, 5f };
 
@@ -29,17 +28,6 @@ public static class CustomGameSettings
 		Application.targetFrameRate = PlayerPrefs.GetInt(FrameRateKey, 60);
 		ApplySpeedMode();
 		ApplyResolution();
-		EnsureDeviceTimer();
-	}
-
-	private static void EnsureDeviceTimer()
-	{
-		if (deviceTimer != null) return;
-		DeviceTimerIdentifier existing = Object.FindObjectOfType<DeviceTimerIdentifier>();
-		if (existing != null) { deviceTimer = existing; return; }
-		GameObject host = new GameObject("DeviceTimerIdentifier");
-		Object.DontDestroyOnLoad(host);
-		deviceTimer = host.AddComponent<DeviceTimerIdentifier>();
 	}
 
 	public static string CurrentLanguage

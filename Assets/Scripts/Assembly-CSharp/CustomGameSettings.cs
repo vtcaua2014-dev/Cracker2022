@@ -12,6 +12,7 @@ public static class CustomGameSettings
 	private const string SpeedModeKey = "CUSTOM_SPEED_MODE";
 	private static float nextAutoSpeedChange;
 	private static int lastAppliedQuality = -1;
+	private static GraphicsPresetRuntime graphicsRuntime;
 	private static int autoSpeedIndex;
 	private static readonly float[] autoSpeedValues = new float[] { 1f, 1.25f, 1.5f, 2f, 3f, 5f };
 
@@ -61,11 +62,13 @@ public static class CustomGameSettings
 		QualitySettings.pixelLightCount = quality == 0 ? 4 : quality == 1 ? 2 : 0;
 		QualitySettings.shadows = quality >= 2 ? ShadowQuality.Disable : quality == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;
 		QualitySettings.softParticles = quality <= 1;
+		Shader.globalMaximumLOD = quality == 0 ? 600 : quality == 1 ? 400 : quality == 2 ? 250 : 150;
 		QualitySettings.antiAliasing = PlayerPrefs.GetInt(AntiAliasingKey, DefaultAA);
 		QualitySettings.vSyncCount = 0;
 		QualitySettings.masterTextureLimit = quality == 0 ? 0 : quality == 1 ? 0 : quality == 2 ? 1 : 2;
 		QualitySettings.anisotropicFiltering = quality == 0 ? AnisotropicFiltering.ForceEnable : quality == 3 ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
 		PlayerPrefs.SetInt("CUSTOM_GRAPHICS_APPLIED", quality);
+		EnsureGraphicsRuntime();
 		ApplySceneGraphics(quality);
 	}
 
@@ -80,7 +83,8 @@ public static class CustomGameSettings
 			camera.allowHDR = quality == 0;
 			camera.allowMSAA = high;
 			camera.useOcclusionCulling = true;
-			camera.farClipPlane = Mathf.Max(120f, quality == 0 ? 1000f : quality == 1 ? 700f : quality == 2 ? 400f : 240f);
+			// Avoid reducing a gameplay camera's original clipping range: tracks must remain visible.
+			camera.depthTextureMode = quality <= 1 ? DepthTextureMode.Depth : DepthTextureMode.None;
 		}
 		Light[] lights = Object.FindObjectsOfType<Light>();
 		for (int i = 0; i < lights.Length; i++)
@@ -88,6 +92,15 @@ public static class CustomGameSettings
 			if (lights[i] == null) continue;
 			lights[i].shadows = quality >= 2 ? LightShadows.None : quality == 1 ? LightShadows.Hard : LightShadows.Soft;
 		}
+		GraphicsPresetRuntime.ApplySceneObjects(quality);
+	}
+
+	private static void EnsureGraphicsRuntime()
+	{
+		if (graphicsRuntime != null) return;
+		GameObject host = new GameObject("GraphicsPresetRuntime");
+		Object.DontDestroyOnLoad(host);
+		graphicsRuntime = host.AddComponent<GraphicsPresetRuntime>();
 	}
 
 	// Cameras and lights can be recreated on scene transitions.

@@ -2,10 +2,19 @@
 
 The repository's Unity project is pinned to Unity 2022.3.62f3. The workflow at `.github/workflows/build-ios-ipa.yml` exports an Xcode project, builds it on a macOS GitHub runner, and uploads an unsigned IPA artifact.
 
-## One-time setup
+## One-time Unity license setup
 
-1. In GitHub, open **Settings → Secrets and variables → Actions** and add the repository secret `UNITY_LICENSE` containing the Unity license file content accepted by GameCI.
-2. Confirm GitHub Actions is enabled for the repository.
+The workflow is configured for a Unity Personal license:
+
+1. Install Unity Hub on your own computer and sign in to your Unity account.
+2. In Unity Hub, open **Preferences → Licenses → Add → Get a free Personal license** and complete activation.
+3. Copy the resulting license file content into a repository Actions secret named `UNITY_LICENSE`. Typical locations are:
+   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+4. In **GitHub → Settings → Secrets and variables → Actions**, also add `UNITY_EMAIL` and `UNITY_PASSWORD` as secrets for the same Unity account.
+
+Do not put the license file or account credentials in the repository or send them in chat. GitHub Actions workflows can access these secrets, so restrict write access to trusted maintainers. If you are using a paid Unity license, use its assigned organization seat and adapt the workflow to GameCI's professional-license setup instead of putting a paid license in `UNITY_LICENSE`.
 
 ## Build and install
 

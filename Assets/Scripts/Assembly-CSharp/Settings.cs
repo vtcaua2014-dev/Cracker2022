@@ -121,6 +121,7 @@ public class Settings : MonoBehaviour
 				instance.currentSeasonPicked = PlayerInfo.Season.none;
 			}
 			_optionsLoaded = true;
+			CustomGameSettings.ApplyStartupSettings();
 		}
 	}
 }

@@ -24,7 +24,7 @@ public class SettingsHelper : MonoBehaviour
 
 	private GameObject seasonButtonInstance;
 
-	private GameObject frameRateButtonInstance;
+	private GameObject advancedSettingsButtonInstance;
 
 	private int originalFilletScale;
 
@@ -153,49 +153,62 @@ public class SettingsHelper : MonoBehaviour
 			}
 		}
 
-		// Clone the existing settings tile so the FPS selector matches the game's UI.
-		if (seasonButton != null && frameRateButtonInstance == null)
-		{
-			frameRateButtonInstance = NGUITools.AddChild(grid.gameObject, seasonButton);
-			frameRateButtonInstance.name = "4 Frame Rate";
-
-			SeasonButton seasonToggle = frameRateButtonInstance.GetComponent<SeasonButton>();
-			if (seasonToggle != null)
-			{
-				NGUITools.Destroy(seasonToggle);
-			}
-
-			FrameRateSettings frameRateSettings = frameRateButtonInstance.GetComponent<FrameRateSettings>();
-			if (frameRateSettings == null)
-			{
-				frameRateSettings = frameRateButtonInstance.AddComponent<FrameRateSettings>();
-			}
-
-			UIButtonMessage buttonMessage = frameRateButtonInstance.GetComponentInChildren<UIButtonMessage>(true);
-			if (buttonMessage != null)
-			{
-				buttonMessage.target = frameRateButtonInstance;
-				buttonMessage.functionName = "Cycle";
-				buttonMessage.trigger = UIButtonMessage.Trigger.OnClick;
-			}
-		}
-
 		if (PlayerInfo.Instance.currentSeasonAvailable == PlayerInfo.Season.halloween)
 		{
 			if (gameCenterButton != null)
 			{
-				fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale + SCALEINCREASE, 1f);
-				outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale + SCALEINCREASE, 1f);
-				versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight + SCALEINCREASE, -1f);
+				fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale, 1f);
+				outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale, 1f);
+				versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight, -1f);
 				NGUITools.Destroy(gameCenterButton);
 			}
 		}
 		else if (gameCenterButton != null)
 		{
-			fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale, 1f);
-			outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale, 1f);
-			versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight + SCALEINCREASE, -1f);
+			fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale - 75, 1f);
+			outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale - 75, 1f);
+			versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight + 75, -1f);
 			NGUITools.Destroy(gameCenterButton);
+		}
+
+		if (advancedSettingsButtonInstance == null && grid != null)
+		{
+			Transform soundRow = grid.Find("1 Sound");
+			if (soundRow != null)
+			{
+				advancedSettingsButtonInstance = NGUITools.AddChild(grid.gameObject, soundRow.gameObject);
+				advancedSettingsButtonInstance.name = "4 Advanced Settings";
+				SoundButton soundButton = advancedSettingsButtonInstance.GetComponent<SoundButton>();
+				if (soundButton != null) soundButton.enabled = false;
+				Transform buttonTransform = advancedSettingsButtonInstance.transform.Find("Button");
+				if (buttonTransform != null)
+				{
+					UIButtonMessage[] messages = buttonTransform.GetComponents<UIButtonMessage>();
+					for (int i = 0; i < messages.Length; i++) messages[i].enabled = false;
+					UIEventListener listener = UIEventListener.Get(buttonTransform.gameObject);
+					listener.onClick = delegate(GameObject go)
+					{
+						if (UIScreenController.Instance != null) UIScreenController.Instance.QueuePopup("AdvancedSettingsPopup");
+					};
+					Transform iconTransform = buttonTransform.Find("Icon");
+					if (iconTransform != null)
+					{
+						UISprite oldIcon = iconTransform.GetComponent<UISprite>();
+						if (oldIcon != null) oldIcon.enabled = false;
+						Texture2D settingsIcons = Resources.Load("settings_icons", typeof(Texture2D)) as Texture2D;
+						if (settingsIcons != null)
+						{
+							UITexture icon = iconTransform.gameObject.AddComponent<UITexture>();
+							icon.mainTexture = settingsIcons;
+							icon.uvRect = new Rect(2f / 3f, 0f, 1f / 3f, 1f / 3f);
+							icon.pivot = UIWidget.Pivot.Center;
+							icon.depth = oldIcon != null ? oldIcon.depth + 1 : 9;
+						}
+					}
+				}
+				UILabel label = advancedSettingsButtonInstance.GetComponentInChildren<UILabel>(true);
+				if (label != null) label.text = CustomGameSettings.Translate("Advanced settings");
+			}
 		}
 		grid.GetComponent<UIGrid>().repositionNow = true;
 	}

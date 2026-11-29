@@ -12,6 +12,10 @@ public class Localization : MonoBehaviour
 
 	private Dictionary<string, string> mDictionary = new Dictionary<string, string>();
 
+	private readonly Dictionary<UILabel, string> mSourceLabelText = new Dictionary<UILabel, string>();
+
+	private readonly Dictionary<UILabel, string> mLastLocalizedLabelText = new Dictionary<UILabel, string>();
+
 	private string mLanguage;
 
 	public static Localization instance
@@ -72,7 +76,7 @@ public class Localization : MonoBehaviour
 						}
 					}
 				}
-				TextAsset textAsset2 = Resources.Load(value, typeof(TextAsset)) as TextAsset;
+				TextAsset textAsset2 = Resources.Load("Localization/" + value, typeof(TextAsset)) as TextAsset;
 				if (textAsset2 != null)
 				{
 					Load(textAsset2);
@@ -123,16 +127,65 @@ public class Localization : MonoBehaviour
 
 	private void Load(TextAsset asset)
 	{
+		CaptureLabelSources();
 		mLanguage = asset.name;
 		PlayerPrefs.SetString("Language", mLanguage);
 		ByteReader byteReader = new ByteReader(asset);
 		mDictionary = byteReader.ReadDictionary();
 		UIRoot.Broadcast("OnLocalize", this);
+		ApplyTranslations();
+	}
+
+	public void ApplyToAllLabels()
+	{
+		CaptureLabelSources();
+		ApplyTranslations();
+	}
+
+	private void CaptureLabelSources()
+	{
+		UILabel[] labels = Object.FindObjectsOfType(typeof(UILabel)) as UILabel[];
+		if (labels == null) return;
+		for (int i = 0; i < labels.Length; i++)
+		{
+			UILabel label = labels[i];
+			if (label == null || label.GetComponentInParent<SettingsAdvancedOption>() != null) continue;
+			if (!mSourceLabelText.ContainsKey(label))
+			{
+				mSourceLabelText[label] = label.text;
+			}
+			else
+			{
+				string last;
+				if (mLastLocalizedLabelText.TryGetValue(label, out last) && label.text != last)
+					mSourceLabelText[label] = label.text;
+			}
+		}
+	}
+
+	private void ApplyTranslations()
+	{
+		UILabel[] labels = Object.FindObjectsOfType(typeof(UILabel)) as UILabel[];
+		if (labels == null) return;
+		for (int i = 0; i < labels.Length; i++)
+		{
+			UILabel label = labels[i];
+			if (label == null || label.GetComponentInParent<SettingsAdvancedOption>() != null) continue;
+			string source;
+			if (!mSourceLabelText.TryGetValue(label, out source))
+			{
+				source = label.text;
+				mSourceLabelText[label] = source;
+			}
+			string translated = Get(source);
+			label.text = translated;
+			mLastLocalizedLabelText[label] = translated;
+		}
 	}
 
 	public string Get(string key)
 	{
 		string value;
-		return (!mDictionary.TryGetValue(key, out value)) ? key : value;
+		return (!mDictionary.TryGetValue(key, out value)) ? key : value.Replace("\\n", "\n");
 	}
 }

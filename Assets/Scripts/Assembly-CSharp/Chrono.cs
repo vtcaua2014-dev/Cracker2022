@@ -32,12 +32,19 @@ public sealed class Chrono : DeviceStopwatchBase
 
 		if (Event.current.type != EventType.Repaint) return;
 
-		Fill(area, backgroundColor);
-		Fill(new Rect(area.x, area.y, 3f * scale, height), accentColor);
-		GUI.Label(new Rect(area.x + 10f * scale, area.y + 3f * scale, width - 18f * scale, 13f * scale),
-			"CHRONO 4", TextStyle(Mathf.RoundToInt(9f * scale), TextAnchor.MiddleLeft,
-			watch.IsRunning ? accentColor : new Color(0.66f, 0.72f, 0.78f)));
-		GUI.Label(new Rect(area.x + 8f * scale, area.y + 15f * scale, width - 15f * scale, height - 18f * scale),
+		// Layered rectangles give the compact timer a card-like finish without
+		// introducing textures, shaders, or changes to stopwatch input/state.
+		Fill(new Rect(area.x + 2f * scale, area.y + 3f * scale, width, height), new Color(0f, 0f, 0f, 0.42f));
+		Fill(area, new Color(0.16f, 0.19f, 0.23f, 0.96f));
+		Fill(new Rect(area.x + scale, area.y + scale, width - 2f * scale, height - 2f * scale), backgroundColor);
+		Fill(new Rect(area.x + scale, area.y + scale, width - 2f * scale, 1f * scale), new Color(1f, 1f, 1f, 0.18f));
+		Fill(new Rect(area.x + scale, area.y + height - 2f * scale, width - 2f * scale, scale), new Color(0f, 0f, 0f, 0.3f));
+		Fill(new Rect(area.x + scale, area.y + scale, 3f * scale, height - 2f * scale), accentColor);
+		Color stateColor = watch.IsRunning ? accentColor : new Color(0.66f, 0.72f, 0.78f);
+		Fill(new Rect(area.x + 9f * scale, area.y + 17f * scale, width - 18f * scale, scale), new Color(1f, 1f, 1f, 0.1f));
+		GUI.Label(new Rect(area.x + 10f * scale, area.y + 2f * scale, width - 18f * scale, 14f * scale),
+			"CHRONO", TextStyle(Mathf.RoundToInt(9f * scale), TextAnchor.MiddleLeft, stateColor));
+		GUI.Label(new Rect(area.x + 8f * scale, area.y + 15f * scale, width - 15f * scale, height - 17f * scale),
 			GetDisplayTime(elapsed), TextStyle(Mathf.RoundToInt(25f * scale), TextAnchor.MiddleCenter, digitColor));
 	}
 

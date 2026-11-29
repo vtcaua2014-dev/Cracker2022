@@ -24,6 +24,8 @@ public class SettingsHelper : MonoBehaviour
 
 	private GameObject seasonButtonInstance;
 
+	private GameObject frameRateButtonInstance;
+
 	private int originalFilletScale;
 
 	private int originalOutlineScale;
@@ -151,21 +153,48 @@ public class SettingsHelper : MonoBehaviour
 			}
 		}
 
+		// Clone the existing settings tile so the FPS selector matches the game's UI.
+		if (seasonButton != null && frameRateButtonInstance == null)
+		{
+			frameRateButtonInstance = NGUITools.AddChild(grid.gameObject, seasonButton);
+			frameRateButtonInstance.name = "4 Frame Rate";
+
+			SeasonButton seasonToggle = frameRateButtonInstance.GetComponent<SeasonButton>();
+			if (seasonToggle != null)
+			{
+				NGUITools.Destroy(seasonToggle);
+			}
+
+			FrameRateSettings frameRateSettings = frameRateButtonInstance.GetComponent<FrameRateSettings>();
+			if (frameRateSettings == null)
+			{
+				frameRateSettings = frameRateButtonInstance.AddComponent<FrameRateSettings>();
+			}
+
+			UIButtonMessage buttonMessage = frameRateButtonInstance.GetComponentInChildren<UIButtonMessage>(true);
+			if (buttonMessage != null)
+			{
+				buttonMessage.target = frameRateButtonInstance;
+				buttonMessage.functionName = "Cycle";
+				buttonMessage.trigger = UIButtonMessage.Trigger.OnClick;
+			}
+		}
+
 		if (PlayerInfo.Instance.currentSeasonAvailable == PlayerInfo.Season.halloween)
 		{
 			if (gameCenterButton != null)
 			{
-				fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale, 1f);
-				outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale, 1f);
-				versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight, -1f);
+				fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale + SCALEINCREASE, 1f);
+				outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale + SCALEINCREASE, 1f);
+				versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight + SCALEINCREASE, -1f);
 				NGUITools.Destroy(gameCenterButton);
 			}
 		}
 		else if (gameCenterButton != null)
 		{
-			fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale - 75, 1f);
-			outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale - 75, 1f);
-			versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight + 75, -1f);
+			fillet.localScale = new Vector3(fillet.localScale.x, originalFilletScale, 1f);
+			outline.localScale = new Vector3(outline.localScale.x, originalOutlineScale, 1f);
+			versionNr.localPosition = new Vector3(versionNr.localPosition.x, originalVersionNrHeight + SCALEINCREASE, -1f);
 			NGUITools.Destroy(gameCenterButton);
 		}
 		grid.GetComponent<UIGrid>().repositionNow = true;

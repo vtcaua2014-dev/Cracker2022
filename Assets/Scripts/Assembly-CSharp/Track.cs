@@ -177,6 +177,7 @@ public class Track : MonoBehaviour
 	private IEnumerator LayTrackChunkAsync(TrackChunk trackChunk)
 	{
 		trackChunk.gameObject.transform.position = Vector3.forward * trackChunkZ;
+		GraphicsPresetRuntime.ApplyHierarchy(trackChunk.gameObject, CustomGameSettings.GraphicsLevel);
 		trackChunkZ += trackChunk.zSize;
 		activeTrackChunks.Add(trackChunk);
 		trackChunk.RestoreHiddenObstacles();

@@ -8,13 +8,6 @@ on:
         required: false
         default: com.kiloo.subwaysurfersresurferd
         type: string
-  push:
-    branches:
-      - main
-    paths:
-      - "Assets/**"
-      - "Packages/**"
-      - "ProjectSettings/**"
 
 permissions:
   contents: read

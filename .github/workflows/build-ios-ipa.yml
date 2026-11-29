@@ -1,0 +1,92 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios_bundle_id:
+        description: Bundle ID allowed by the signing profile used in ESign/KSign
+        required: false
+        default: com.kiloo.subwaysurfersresurferd
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      IOS_BUNDLE_ID: ${{ github.event.inputs.ios_bundle_id || 'com.kiloo.subwaysurfersresurferd' }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: macos-unity-2022.3.62f3-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            macos-unity-2022.3.62f3-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+
+      - name: Export Xcode project with Unity
+        uses: game-ci/unity-builder@v4
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f3
+          targetPlatform: iOS
+          buildMethod: CiBuild.BuildIOS
+
+      - name: Compile and package unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="$(find build/ios-project -maxdepth 1 -name '*.xcodeproj' -print -quit)"
+          if [[ -z "$PROJECT" ]]; then
+            echo "Unity did not create an Xcode project in build/ios-project" >&2
+            exit 1
+          fi
+
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+          APP_PATH="$(find "$RUNNER_TEMP/ios-derived/Build/Products" -maxdepth 3 -type d -name '*.app' -print -quit)"
+          if [[ -z "$APP_PATH" ]]; then
+            echo "Xcode did not produce an .app bundle" >&2
+            exit 1
+          fi
+
+          IPA_ROOT="$RUNNER_TEMP/ipa"
+          mkdir -p "$IPA_ROOT/Payload" build/artifacts
+          ditto "$APP_PATH" "$IPA_ROOT/Payload/$(basename "$APP_PATH")"
+          (cd "$IPA_ROOT" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/build/artifacts/SubwaySurf-unsigned.ipa" Payload)
+
+      - name: Upload IPA for signing in ESign/KSign
+        uses: actions/upload-artifact@v4
+        with:
+          name: SubwaySurf-unsigned-ipa
+          path: build/artifacts/SubwaySurf-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

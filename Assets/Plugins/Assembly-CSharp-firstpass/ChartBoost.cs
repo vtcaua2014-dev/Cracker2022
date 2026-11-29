@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
 
 public class ChartBoost : MonoBehaviour
@@ -190,55 +189,4 @@ public class ChartBoost : MonoBehaviour
 	public static void SetShouldDisplayMoreApps(bool should)
 	{
 	}
-
-	[DllImport("__Internal")]
-	private static extern void bridge_initAndStartSession(string appId, string appSignature);
-
-	[DllImport("__Internal")]
-	private static extern void bridge_cacheInterstitial();
-
-	[DllImport("__Internal")]
-	private static extern void bridge_cacheInterstitialLocation(string location);
-
-	[DllImport("__Internal")]
-	private static extern void bridge_showInterstitial();
-
-	[DllImport("__Internal")]
-	private static extern void bridge_showInterstitialLocation(string location);
-
-	[DllImport("__Internal")]
-	private static extern bool bridge_hasCachedInterstitial();
-
-	[DllImport("__Internal")]
-	private static extern bool bridge_hasCachedInterstitialLocation(string location);
-
-	[DllImport("__Internal")]
-	private static extern void bridge_cacheMoreApps();
-
-	[DllImport("__Internal")]
-	private static extern void bridge_showMoreApps();
-
-	[DllImport("__Internal")]
-	private static extern bool bridge_getShouldRequestInterstitial();
-
-	[DllImport("__Internal")]
-	private static extern void bridge_setShouldRequestInterstitial(bool should);
-
-	[DllImport("__Internal")]
-	private static extern bool bridge_getShouldDisplayInterstitial();
-
-	[DllImport("__Internal")]
-	private static extern void bridge_setShouldDisplayInterstitial(bool should);
-
-	[DllImport("__Internal")]
-	private static extern bool bridge_getShouldDisplayLoadingViewForMoreApps();
-
-	[DllImport("__Internal")]
-	private static extern void bridge_setShouldDisplayLoadingViewForMoreApps(bool should);
-
-	[DllImport("__Internal")]
-	private static extern bool bridge_getShouldDisplayMoreApps();
-
-	[DllImport("__Internal")]
-	private static extern void bridge_setShouldDisplayMoreApps(bool should);
 }

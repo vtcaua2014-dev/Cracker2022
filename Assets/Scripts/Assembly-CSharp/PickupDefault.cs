@@ -10,6 +10,9 @@ public class PickupDefault : MonoBehaviour
 	public bool ShouldSpawnParticles;
 
 	private Collider parentCollider;
+	private Coin coin;
+
+	public bool IsVisible { get; private set; }
 
 	private void Awake()
 	{
@@ -18,6 +21,7 @@ public class PickupDefault : MonoBehaviour
 		TrackObject trackObject = GetComponent<TrackObject>() ?? base.gameObject.AddComponent<TrackObject>();
 		trackObject.OnActivate = (TrackObject.OnActivateDelegate)Delegate.Combine(trackObject.OnActivate, new TrackObject.OnActivateDelegate(OnActivate));
 		trackObject.OnDeactivate = (TrackObject.OnDeactivateDelegate)Delegate.Combine(trackObject.OnDeactivate, new TrackObject.OnDeactivateDelegate(OnDeactivate));
+		coin = GetComponent<Coin>();
 		parentCollider = FindParentCollider(base.transform);
 		if (parentCollider == null)
 		{
@@ -41,11 +45,14 @@ public class PickupDefault : MonoBehaviour
 
 	private void SetVisible(bool visible)
 	{
-		meshRenderer.enabled = visible;
+		IsVisible = visible;
+		if (meshRenderer != null) meshRenderer.enabled = visible;
 		if (glow != null)
 		{
 			glow.SetVisible(visible);
 		}
+		// Apply coin-specific filtering after the standard pickup toggles its meshes.
+		if (coin != null) coin.ApplyVisualSettings();
 	}
 
 	private void OnActivate()

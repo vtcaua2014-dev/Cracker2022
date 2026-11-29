@@ -15,11 +15,8 @@ public class Coin : MonoBehaviour
 	private Vector3 initialPivotPosition;
 
 	private Pickup pickup;
-	private Renderer[] visualRenderers;
-	private bool[] originalRendererVisibility;
-	private bool[] glowRendererFlags;
-	private Glow[] glowComponents;
-	private bool[] originalGlowEnabled;
+	private PickupDefault pickupVisuals;
+	private MeshRenderer glowRenderer;
 	private MaterialPropertyBlock brightnessProperties;
 
 	private void Awake()
@@ -31,69 +28,40 @@ public class Coin : MonoBehaviour
 		obj.OnPickup = (Pickup.OnPickupDelegate)Delegate.Combine(obj.OnPickup, new Pickup.OnPickupDelegate(OnPickup));
 		TrackObject component = GetComponent<TrackObject>();
 		component.OnActivate = (TrackObject.OnActivateDelegate)Delegate.Combine(component.OnActivate, new TrackObject.OnActivateDelegate(OnActivate));
-		CacheVisualComponents();
-		ApplyVisualSettings();
+		CacheVisualReferences();
 	}
 
 	// Keep gameplay colliders and Pickup active: Only Glow is a visual option.
-	private void CacheVisualComponents()
+	private void CacheVisualReferences()
 	{
-		visualRenderers = GetComponentsInChildren<Renderer>(true);
-		originalRendererVisibility = new bool[visualRenderers.Length];
-		glowRendererFlags = new bool[visualRenderers.Length];
-		for (int i = 0; i < visualRenderers.Length; i++)
+		if (pickupVisuals == null) pickupVisuals = GetComponent<PickupDefault>();
+		if (pickupVisuals != null && pickupVisuals.glow != null)
 		{
-			Renderer renderer = visualRenderers[i];
-			originalRendererVisibility[i] = renderer != null && renderer.enabled;
-			glowRendererFlags[i] = renderer != null && IsGlowRenderer(renderer.transform);
+			glowRenderer = pickupVisuals.glow.MeshRenderer;
 		}
-
-		glowComponents = GetComponentsInChildren<Glow>(true);
-		originalGlowEnabled = new bool[glowComponents.Length];
-		for (int i = 0; i < glowComponents.Length; i++)
-			originalGlowEnabled[i] = glowComponents[i] != null && glowComponents[i].enabled;
-
-		brightnessProperties = new MaterialPropertyBlock();
+		if (brightnessProperties == null) brightnessProperties = new MaterialPropertyBlock();
 	}
 
 	public void ApplyVisualSettings()
 	{
+		CacheVisualReferences();
+		if (pickupVisuals == null) return;
+
 		int brightnessPercent = Mathf.Clamp(PlayerPrefs.GetInt("CUSTOM_COIN_BRIGHTNESS", 100), 50, 150);
 		bool onlyGlow = PlayerPrefs.GetInt("CUSTOM_ONLY_COIN_GLOW", 0) != 0;
 		float brightness = brightnessPercent / 100f;
-
-		// Coin meshes are frequently on pivot children, not on the Coin root.
-		// Identify glow branches by component/name and hide every other renderer.
-		for (int i = 0; i < visualRenderers.Length; i++)
+		bool pickupVisible = pickupVisuals.IsVisible;
+		MeshRenderer coinRenderer = pickupVisuals.meshRenderer;
+		if (coinRenderer != null)
 		{
-			Renderer renderer = visualRenderers[i];
-			if (renderer == null) continue;
-			renderer.enabled = originalRendererVisibility[i] && (!onlyGlow || glowRendererFlags[i]);
-			if (renderer is MeshRenderer)
-				ApplyBrightness((MeshRenderer)renderer, brightness);
+			coinRenderer.enabled = pickupVisible && !onlyGlow;
+			ApplyBrightness(coinRenderer, brightness);
 		}
-
-		for (int i = 0; i < glowComponents.Length; i++)
+		if (pickupVisuals.glow != null)
 		{
-			Glow glow = glowComponents[i];
-			if (glow == null) continue;
-			glow.enabled = onlyGlow || originalGlowEnabled[i];
+			pickupVisuals.glow.SetVisible(pickupVisible);
+			if (glowRenderer != null) ApplyBrightness(glowRenderer, brightness);
 		}
-	}
-
-	private bool IsGlowRenderer(Transform node)
-	{
-		while (node != null)
-		{
-			if (node.GetComponent<Glow>() != null ||
-				node.name.IndexOf("glow", StringComparison.OrdinalIgnoreCase) >= 0 ||
-				node.name.IndexOf("halo", StringComparison.OrdinalIgnoreCase) >= 0 ||
-				node.name.IndexOf("shine", StringComparison.OrdinalIgnoreCase) >= 0)
-				return true;
-			if (node == transform) break;
-			node = node.parent;
-		}
-		return false;
 	}
 
 	private void ApplyBrightness(MeshRenderer renderer, float brightness)

@@ -10,6 +10,7 @@ public sealed class GraphicsPresetRuntime : MonoBehaviour
 	{
 		public ShadowCastingMode shadowCastingMode;
 		public bool receiveShadows;
+		public bool isTrainRenderer;
 	}
 
 	private sealed class ParticleSettings
@@ -22,6 +23,7 @@ public sealed class GraphicsPresetRuntime : MonoBehaviour
 		new ConditionalWeakTable<Renderer, RendererSettings>();
 	private static readonly ConditionalWeakTable<ParticleSystem, ParticleSettings> originalParticleSettings =
 		new ConditionalWeakTable<ParticleSystem, ParticleSettings>();
+	private static Shader trainLitShader;
 
 	private void OnEnable()
 	{
@@ -76,13 +78,40 @@ public sealed class GraphicsPresetRuntime : MonoBehaviour
 				original = new RendererSettings
 				{
 					shadowCastingMode = r.shadowCastingMode,
-					receiveShadows = r.receiveShadows
+					receiveShadows = r.receiveShadows,
+					isTrainRenderer = UsesTrainLitMaterial(r)
 				};
 				originalRendererSettings.Add(r, original);
 			}
-			r.shadowCastingMode = quality >= 2 ? ShadowCastingMode.Off : original.shadowCastingMode;
-			r.receiveShadows = quality <= 1 && original.receiveShadows;
+			if (quality >= 2)
+			{
+				r.shadowCastingMode = ShadowCastingMode.Off;
+				r.receiveShadows = false;
+			}
+			else if (original.isTrainRenderer)
+			{
+				// The original train renderers ship with cast/receive disabled.
+				// Enable them only in High/Ultra; keep other legacy renderers untouched.
+				r.shadowCastingMode = ShadowCastingMode.On;
+				r.receiveShadows = true;
+			}
+			else
+			{
+				r.shadowCastingMode = original.shadowCastingMode;
+				r.receiveShadows = original.receiveShadows;
+			}
 		}
+	}
+
+	private static bool UsesTrainLitMaterial(Renderer renderer)
+	{
+		if (trainLitShader == null) trainLitShader = Shader.Find("Subway/Train Mobile Lit");
+		if (trainLitShader == null) return false;
+
+		Material[] materials = renderer.sharedMaterials;
+		for (int i = 0; i < materials.Length; i++)
+			if (materials[i] != null && materials[i].shader == trainLitShader) return true;
+		return false;
 	}
 
 	private static void ApplyParticles(ParticleSystem[] particles, int quality)

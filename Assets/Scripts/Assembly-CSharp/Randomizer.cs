@@ -5,7 +5,9 @@ public class Randomizer : Selector
 {
 	public override void PerformSelection(List<GameObject> objectsToVisit)
 	{
-		int num = Random.Range(0, base.transform.childCount);
+		int num = FusionRaceDeterministicRandom.IsEnabled
+			? FusionRaceDeterministicRandom.Range(0, base.transform.childCount, base.transform)
+			: Random.Range(0, base.transform.childCount);
 		for (int i = 0; i < base.transform.childCount; i++)
 		{
 			GameObject gameObject = base.transform.GetChild(i).gameObject;

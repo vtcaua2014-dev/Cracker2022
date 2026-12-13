@@ -1,27 +1,48 @@
-# Multiplayer — Photon Fusion 2
+# Multiplayer — Photon Fusion 2 + Radmin VPN
 
-O projeto agora tem um primeiro modo de competição online por distância. Cada participante joga a corrida existente localmente; Fusion sincroniza a sala, os estados de prontidão, a largada e o placar de metros. O fluxo solo continua separado e não precisa de conexão.
+## Estado atual
 
-## Como testar no Unity
+O projeto tem uma implementação experimental de salas **Host/Client**, com limite de **3 jogadores no total**. O Photon Fusion coordena a sessão e o host publica proxies dos personagens, placar, prontidão, largada e um seed comum para parte da geração da pista. O jogo original ainda simula movimento e física localmente em cada dispositivo. Portanto, esta versão **não deve ser descrita como sincronização completa e autoritativa** de obstáculos, colisões e cena.
 
-1. Abra o projeto com Unity `2022.3.62f3` e aguarde a importação/compilação. O instalador de editor cria `Assets/Resources/FusionMultiplayer/FusionRacePlayer.prefab` automaticamente. Se necessário, use `Tools > Cracker2022 > Regenerate Fusion Race Player Prefab`.
-2. Confirme em `Assets/Photon/Fusion/Resources/PhotonAppSettings.asset` que `AppIdFusion` aponta para uma aplicação Fusion 2 ativa na conta Photon correta. O valor não deve ser copiado para issues públicas.
-3. Execute o jogo em dois dispositivos/builds conectados à internet. No menu inicial, abra **Corrida online**, gere ou digite um código e escolha **Criar / entrar**. Compartilhe exatamente o mesmo código com os outros participantes.
-4. Quando todos aparecerem na sala, cada pessoa toca **Estou pronto**. O anfitrião inicia a corrida depois que houver pelo menos dois participantes prontos; a largada usa um contador de três segundos.
-5. Cada corredor joga a corrida local normal. O placar online exibe a distância de cada participante. **Sair da sala** encerra a conexão.
+## Requisitos de conexão
 
-## Limites desta primeira etapa
+- Unity `2022.3.62f3` e Photon Fusion `2.1.4`.
+- Um Fusion App ID válido em `Assets/Photon/Fusion/Resources/PhotonAppSettings.asset` e acesso à internet para conectar ao Photon Cloud.
+- Para tentar a rota direta: todos os participantes entram na mesma rede Radmin VPN. O host informa o **IPv4 virtual real do Radmin** e a porta UDP; não há IP de exemplo pré-preenchido.
+- O Photon Cloud continua necessário para os modos online do Fusion. A Radmin não o substitui. O relay Photon fica permitido por padrão como fallback; a opção de cliente **Exigir conexão direta Radmin** desativa o relay.
 
-O jogo original não tem simulação de jogador em rede. Para preservar o modo solo e evitar uma reescrita arriscada de `Game`, `Character` e `Track`, esta versão sincroniza prontidão, início e distância, mas não sincroniza colisões, obstáculos, personagens visíveis ou o estado do cenário. As partidas são independentes, então os jogadores devem iniciar a corrida juntos pelo botão de largada. O modo online usa salas por código; não há conta, lista pública de salas ou matchmaking por habilidade.
+## Preparar e testar
 
-## Serviço externo
+1. Abra o projeto no Unity e aguarde importação e compilação. O instalador de Editor cria `Assets/Resources/FusionMultiplayer/FusionRacePlayer.prefab` e o registra na tabela de prefabs do Fusion; se necessário, use `Tools > Cracker2022 > Regenerate Fusion Race Player Prefab`.
+2. Confirme que o `AppIdFusion` pertence a uma aplicação Fusion 2 ativa. Não publique esse valor em issues ou logs públicos.
+3. Em cada computador, conecte-se à internet e, para o teste Radmin, entre na mesma rede VPN. Inicie o jogo com a mesma build e conteúdo.
+4. O host abre **Corrida online**, mantém ou gera um código, informa o seu IPv4 virtual do Radmin e a porta UDP (padrão `27015`) e seleciona **Criar sala (host)**. Compartilha com os clientes o código da sala e o endpoint Radmin.
+5. Cada cliente informa o mesmo código e seleciona **Entrar na sala (cliente)**. Primeiro teste com relay permitido. Depois teste a rota direta marcando **Exigir conexão direta Radmin**; se houver falha nesse modo, confira se todos estão na mesma VPN e se o firewall do host permite tráfego UDP na porta informada.
+6. Cada jogador marca **Estou pronto**; o host inicia após todos estarem prontos. A largada usa uma contagem regressiva de três segundos. **Sair da sala** encerra a conexão.
 
-Partidas online com Photon Fusion 2 usam o **Photon Cloud** para conectar peers, manter sessões e encaminhar tráfego quando necessário. Isso exige internet e um Fusion App ID válido. O projeto já contém um valor no campo `AppIdFusion`, mas a validade desse valor e a configuração da conta precisam ser confirmadas no painel Photon. Para um protótipo Shared Mode não é preciso contratar ou manter um servidor de jogo próprio. Hosting dedicado é uma etapa separada, necessária apenas se o jogo migrar para uma arquitetura de servidores dedicados.
+O anúncio do IPv4 Radmin por `StartGameArgs.CustomPublicAddress` ainda precisa ser validado numa partida real entre dois computadores. Não foi possível executar Unity Editor neste ambiente, portanto a compilação Unity, o spawn visual e a conexão direta não foram testados aqui.
+
+## O que está sincronizado nesta etapa
+
+- Sala Host/Client, limite de três participantes, prontidão e largada sincronizada.
+- Proxies dos corredores: posição/rotação, índice de personagem, metragem, estado correndo/vivo e contador/tipo da última colisão são enviados ao host e publicados. Os personagens remotos recebem a skin selecionada; as animações remotas permanecem básicas.
+- Um seed escolhido pelo host é usado por alguns seletores determinísticos de chunks e variantes/offsets de obstáculos, de modo que esses caminhos de geração produzam escolhas correspondentes em builds iguais.
+
+## Lacunas importantes
+
+- `Character`/`Game` e a física da corrida continuam sendo simulados localmente. O host aceita snapshots de clientes e publica seu estado; ele não executa nem valida a física completa do jogador. Contadores de colisão são reportados pelo cliente, não resultados autoritativos do host.
+- `SpawnPointManager` e `InAirCoinsManager` ainda usam aleatoriedade local: pickups, moedas e power-ups podem diferir entre jogadores.
+- Objetos móveis como `MovingTrain` e `MovingCoin` ainda se movem com a simulação local; seus transforms não são objetos de rede Fusion. Suas posições/animações podem divergir.
+- A cena/pista não é carregada por `NetworkSceneManager`. Cada build carrega localmente o cenário existente; não há sincronização de troca de cena nem de conteúdo/build. O seed cobre apenas os seletores adaptados, não todos os estados do cenário.
+- A solicitação de colisões compartilhadas, simulação física autoritativa e sincronização integral de obstáculos/cenário segue parcialmente atendida e exigiria adaptar a simulação legacy e os objetos móveis/pickups, além de testes reais em rede.
+
+O PRNG determinístico é habilitado ao iniciar uma corrida online e desligado ao sair/encerrar a sessão. As flags locais de tutorial/hoverboard são normalizadas durante a corrida online e restauradas ao sair para preservar o caminho solo. Essa preservação também precisa de teste no Unity.
 
 ## Referências oficiais
 
-- [Network Runner — Fusion 2](https://doc.photonengine.com/fusion/v2/manual/network-runner)
-- [Shared Mode Player Input — Fusion 2](https://doc.photonengine.com/fusion/v2/manual/input/shared-mode-input)
-- [Matchmaking — Fusion 2](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/matchmaking)
-- [Dedicated Servers — Fusion 2](https://doc.photonengine.com/fusion/v2/concepts-and-patterns/dedicated-server-overview)
-Nesta primeira versão cada código de sala comporta uma corrida. Para repetir, encerre a sessão e crie/entre em uma nova sala; a próxima etapa pode adicionar reinício de rodadas e visuais sincronizados.
+- [Fusion 2 — Connection Encryption (Cloud e conexões diretas)](https://doc.photonengine.com/fusion/v2/manual/advanced/encryption)
+- [Fusion 2 — Network Runner](https://doc.photonengine.com/fusion/v2/manual/network-runner)
+- [Fusion 2 — Connection Process](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/connection-process)
+- [Fusion 2 — Matchmaking e `CustomPublicAddress`](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/matchmaking)
+- [Fusion 2 — `StartGameArgs` API](https://doc-api.photonengine.com/en/fusion/current/struct_fusion_1_1_start_game_args.html)
+- [Radmin VPN — Ajuda](https://www.radmin-vpn.com/help/)

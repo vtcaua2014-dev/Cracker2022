@@ -96,7 +96,9 @@ public class TrackChunkCollection
 
 	public TrackChunk GetRandomActive()
 	{
-		int index = Random.Range(0, randomSpace.Count);
+		int index = FusionRaceDeterministicRandom.IsEnabled
+			? FusionRaceDeterministicRandom.Range(0, randomSpace.Count)
+			: Random.Range(0, randomSpace.Count);
 		int index2 = randomSpace[index];
 		return activeTrackChunks[index2];
 	}

@@ -35,7 +35,10 @@ public class RandomizeOffset : MonoBehaviour
 		if (array.Length > 0)
 		{
 			Vector3 localPosition = base.transform.localPosition;
-			localPosition.x = array[UnityEngine.Random.Range(0, array.Length)];
+			int index = FusionRaceDeterministicRandom.IsEnabled
+				? FusionRaceDeterministicRandom.Range(0, array.Length, base.transform)
+				: UnityEngine.Random.Range(0, array.Length);
+			localPosition.x = array[index];
 			base.transform.localPosition = localPosition;
 		}
 	}

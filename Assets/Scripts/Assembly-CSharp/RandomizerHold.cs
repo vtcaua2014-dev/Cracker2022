@@ -19,7 +19,9 @@ public class RandomizerHold : Selector
 
 	public static void Initialize()
 	{
-		startIndex = Random.Range(0, randomIndices.Length);
+		startIndex = FusionRaceDeterministicRandom.IsEnabled
+			? FusionRaceDeterministicRandom.Range(0, randomIndices.Length)
+			: Random.Range(0, randomIndices.Length);
 	}
 
 	public override void PerformSelection(List<GameObject> objectsToVisit)

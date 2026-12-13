@@ -33,12 +33,17 @@ public class InAirCoinsManager : MonoBehaviour
 	{
 		curve = new AnimationCurve();
 		int num = 1;
+		int segmentIndex = 0;
 		for (float num2 = startZ; num2 < startZ + length; num2 += jetpack.characterChangeTrackLength + stayInTrackDistance)
 		{
 			curve.AddKey(new Keyframe(num2, track.GetTrackX(num)));
 			curve.AddKey(new Keyframe(num2 + stayInTrackDistance, track.GetTrackX(num)));
-			num = Mathf.Clamp(num + Random.Range(-1, 2), 0, track.numberOfTracks - 1);
+			int laneChange = FusionRaceDeterministicRandom.IsEnabled
+				? FusionRaceDeterministicRandom.Range(-1, 2, num2, segmentIndex)
+				: Random.Range(-1, 2);
+			num = Mathf.Clamp(num + laneChange, 0, track.numberOfTracks - 1);
 			curve.AddKey(new Keyframe(num2 + stayInTrackDistance + jetpack.characterChangeTrackLength, track.GetTrackX(num)));
+			segmentIndex++;
 		}
 		StartCoroutine(MoveCoins(startZ, length, height));
 	}

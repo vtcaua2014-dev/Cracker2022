@@ -859,6 +859,31 @@ public class Character : MonoBehaviour
 		return track.GetPosition(track.GetTrackX(trackIndex), 0f).x;
 	}
 
+	/// <summary>
+	/// Returns the currently dominant legacy Animation clip so online proxies can
+	/// reproduce the same run/jump/roll/collision action without simulating gameplay.
+	/// </summary>
+	public string GetMultiplayerAnimationName()
+	{
+		if (characterAnimation != null)
+		{
+			AnimationState dominantState = null;
+			foreach (AnimationState animationState in characterAnimation)
+			{
+				if (animationState != null && animationState.enabled &&
+					(dominantState == null || animationState.weight > dominantState.weight))
+				{
+					dominantState = animationState;
+				}
+			}
+			if (dominantState != null && dominantState.weight > 0.05f)
+			{
+				return dominantState.name;
+			}
+		}
+		return game != null && game.isDead ? animations.hitMid : animations.run;
+	}
+
 	public void Jump()
 	{
 		if (IsRunningFromTrain())

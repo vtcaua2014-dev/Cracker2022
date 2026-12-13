@@ -103,6 +103,15 @@ public class TrackChunkCollection
 		return activeTrackChunks[index2];
 	}
 
+	public TrackChunk GetRandomActive(float worldPosition, int decisionIndex)
+	{
+		int index = FusionRaceDeterministicRandom.IsEnabled
+			? FusionRaceDeterministicRandom.Range(0, randomSpace.Count, worldPosition, decisionIndex)
+			: Random.Range(0, randomSpace.Count);
+		int index2 = randomSpace[index];
+		return activeTrackChunks[index2];
+	}
+
 	public TrackChunk GetJetPakChunk(int index)
 	{
 		TrackChunk trackChunk = trackChunks[trackChunks.Count - 1 - index];

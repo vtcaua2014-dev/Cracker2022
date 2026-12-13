@@ -87,7 +87,15 @@ public class SpawnPointManager
 	{
 		float z = spawnPoint.transform.position.z;
 		PickupType pickupType = null;
-		CheckLetterSpawnRate();
+		if (FusionRaceDeterministicRandom.IsEnabled)
+		{
+			// Daily Letters are account-specific; exclude them so every peer uses the same shared pickup pool.
+			dailyLetter.spawnProbability = 0f;
+		}
+		else
+		{
+			CheckLetterSpawnRate();
+		}
 		if (z > spawnZ)
 		{
 			List<PickupType> list = new List<PickupType>(pickups).FindAll((PickupType p) => p.spawnZ < z);
@@ -99,7 +107,9 @@ public class SpawnPointManager
 				{
 					num = (array[num2] = num + list[num2].spawnProbability);
 				}
-				float num3 = UnityEngine.Random.Range(0f, num);
+				float num3 = FusionRaceDeterministicRandom.IsEnabled
+					? FusionRaceDeterministicRandom.Range(0f, num, spawnPoint.transform)
+					: UnityEngine.Random.Range(0f, num);
 				for (int num4 = 0; num4 < array.Length; num4++)
 				{
 					if (num3 < array[num4])

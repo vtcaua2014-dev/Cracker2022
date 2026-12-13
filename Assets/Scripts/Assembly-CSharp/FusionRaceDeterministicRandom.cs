@@ -9,11 +9,9 @@ using UnityEngine;
 /// </summary>
 /// <remarks>
 /// Context keys include hierarchy names, sibling indices, cached local positions, and the
-/// nearest TrackChunk's world position so reused chunks can produce stable choices at each
-/// placement without being affected by local visual Random calls. SpawnPointManager pickups
-/// are intentionally not synchronized: their profile and daily-card rules are local. InAirCoinsManager
-/// is likewise not keyed here because it has no stable Transform context per flight subsegment.
-/// Moving-obstacle animation timing may still require separate network synchronization.
+/// nearest TrackChunk's world position. Coordinate-keyed calls support track selection and
+/// jetpack lane changes without depending on local frame timing. Online SpawnPointManager
+/// selection uses the same seeded context roll and omits account-specific Daily Letters.
 /// </remarks>
 public static class FusionRaceDeterministicRandom
 {
@@ -82,6 +80,28 @@ public static class FusionRaceDeterministicRandom
         key = Mix(key ^ unchecked((uint)minInclusive));
         key = Mix(key ^ unchecked((uint)maxExclusive) ^ 0xA511E9B3u);
         return RangeFromKey(minInclusive, maxExclusive, key);
+    }
+
+    /// <summary>
+    /// Return an integer keyed by a world-space coordinate and a local decision index.
+    /// This keeps repeated track/flight choices stable even when peers reach them on different frames.
+    /// </summary>
+    public static int Range(int minInclusive, int maxExclusive, float worldPosition, int decisionIndex)
+    {
+        if (!enabled)
+        {
+            return UnityEngine.Random.Range(minInclusive, maxExclusive);
+        }
+        if (maxExclusive <= minInclusive)
+        {
+            return minInclusive;
+        }
+
+        uint key = Mix(configuredSeed ^ FloatBits(worldPosition));
+        key = Mix(key ^ unchecked((uint)decisionIndex) ^ 0xD1B54A35u);
+        key = Mix(key ^ unchecked((uint)minInclusive));
+        key = Mix(key ^ unchecked((uint)maxExclusive) ^ 0xA511E9B3u);
+        return RangeFromKey(minInclusive, maxExclusive, NextKeyUInt(key));
     }
 
     /// <summary>Return a float keyed by the stable hierarchy identity of context.</summary>

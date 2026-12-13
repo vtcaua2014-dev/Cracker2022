@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using Fusion;
 using Fusion.Sockets;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Lobby for Photon Fusion Host/Client sessions with up to three players.
@@ -172,8 +173,16 @@ public sealed class FusionRaceLobby : MonoBehaviour, INetworkRunnerCallbacks
         bool alive = game == null || !game.isDead;
         int meters = Mathf.RoundToInt(GameStats.Instance.meters);
         int characterIndex = Mathf.Max(0, PlayerInfo.Instance.currentCharacter);
+        CharacterModifierCollection modifiers = game != null ? game.Modifiers : null;
+        bool hasHoverboard = character.hoverboard != null && character.hoverboard.isActive;
+        bool hasJetpack = game != null && game.IsInJetpackMode;
+        bool hasSuperSneakers = character.superSneakers != null && character.superSneakers.isActive;
+        bool hasCoinMagnet = modifiers != null && modifiers.CoinMagnet != null &&
+                             modifiers.IsActive(modifiers.CoinMagnet);
         _localPlayer.SubmitLocalSnapshot(character.transform.position, character.transform.rotation,
-            meters, running, alive, characterIndex, _localCollisionCount, _lastCollisionType);
+            meters, running, alive, characterIndex, _localCollisionCount, _lastCollisionType,
+            character.GetMultiplayerAnimationName(), hasHoverboard, hasJetpack,
+            hasSuperSneakers, hasCoinMagnet);
     }
 
     private void SubscribeToCharacter(Character character)
@@ -215,6 +224,56 @@ public sealed class FusionRaceLobby : MonoBehaviour, INetworkRunnerCallbacks
     {
         return UIScreenController.isInstanced &&
                UIScreenController.Instance.GetTopScreenName() == "FrontUI";
+    }
+
+    /// <summary>
+    /// Registers the currently loaded legacy scene stack with Fusion. The first scene is
+    /// loaded as Single and additional scenes as Additive, matching LoadScene + Merge.
+    /// </summary>
+    private static bool TryBuildStartingSceneInfo(out NetworkSceneInfo sceneInfo, out string error)
+    {
+        sceneInfo = default(NetworkSceneInfo);
+        error = string.Empty;
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (!IsValidBuildScene(activeScene))
+        {
+            error = "A cena ativa não está nas Build Settings; não foi possível iniciar o gerenciador de cenas Fusion.";
+            return false;
+        }
+
+        int activeIndex = sceneInfo.AddSceneRef(SceneRef.FromIndex(activeScene.buildIndex),
+            LoadSceneMode.Single, LocalPhysicsMode.None, true);
+        if (activeIndex < 0)
+        {
+            error = "O Fusion não conseguiu registrar a cena ativa.";
+            return false;
+        }
+
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            Scene loadedScene = SceneManager.GetSceneAt(i);
+            if (!IsValidBuildScene(loadedScene) || loadedScene == activeScene)
+            {
+                continue;
+            }
+
+            int addedIndex = sceneInfo.AddSceneRef(SceneRef.FromIndex(loadedScene.buildIndex),
+                LoadSceneMode.Additive, LocalPhysicsMode.None, false);
+            if (addedIndex < 0)
+            {
+                error = "O Fusion não conseguiu registrar a cena adicional " + loadedScene.name + ".";
+                return false;
+            }
+        }
+
+        return sceneInfo.SceneCount > 0;
+    }
+
+    private static bool IsValidBuildScene(Scene scene)
+    {
+        return scene.IsValid() && scene.isLoaded && scene.buildIndex >= 0 &&
+               scene.buildIndex < SceneManager.sceneCountInBuildSettings;
     }
 
     private void ConnectAsHost()
@@ -291,11 +350,21 @@ public sealed class FusionRaceLobby : MonoBehaviour, INetworkRunnerCallbacks
 
         try
         {
+            NetworkSceneInfo startingScenes;
+            string sceneError;
+            if (!TryBuildStartingSceneInfo(out startingScenes, out sceneError))
+            {
+                throw new InvalidOperationException(sceneError);
+            }
+
+            NetworkSceneManagerDefault sceneManager = runnerObject.AddComponent<NetworkSceneManagerDefault>();
             StartGameArgs args = new StartGameArgs
             {
                 GameMode = createHost ? GameMode.Host : GameMode.Client,
                 SessionName = _roomCode,
                 PlayerCount = MaxPlayers,
+                Scene = startingScenes,
+                SceneManager = sceneManager,
                 DisableRelayFallback = !createHost && _requireDirectRadmin
             };
 
@@ -516,10 +585,10 @@ public sealed class FusionRaceLobby : MonoBehaviour, INetworkRunnerCallbacks
             GUILayout.Label("Configuração do anfitrião (Radmin VPN)");
             GUILayout.Label("IPv4 virtual do host (consulte no Radmin):");
             _radminIp = GUILayout.TextField(_radminIp, 15);
-            GUILayout.Label("Informe o IP real do anfitrião; não há endereço de exemplo preenchido.");
+            GUILayout.Label("Use o IPv4 virtual Radmin. O anúncio via Fusion é experimental para IPs privados.");
             GUILayout.Label("Porta UDP do host:");
             _portText = GUILayout.TextField(_portText, 5);
-            GUILayout.Label("O host anuncia este IP/porta aos pares; libere o UDP na Radmin/Firewall.");
+            GUILayout.Label("CustomPublicAddress não garante rota Radmin; teste relay antes e libere UDP no firewall.");
 
             GUILayout.Space(5f);
             GUILayout.Label("Opção do cliente:");

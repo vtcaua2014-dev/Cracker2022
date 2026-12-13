@@ -21,21 +21,35 @@ public sealed class FusionRacePlayerState : NetworkBehaviour
     [Networked] public NetworkBool RaceStarted { get; set; }
     [Networked] public TickTimer StartCountdown { get; set; }
     [Networked] public int RaceSeed { get; set; }
+    [Networked] public NetworkString<_32> AnimationName { get; set; }
+    [Networked] public NetworkBool HasHoverboard { get; set; }
+    [Networked] public NetworkBool HasJetpack { get; set; }
+    [Networked] public NetworkBool HasSuperSneakers { get; set; }
+    [Networked] public NetworkBool HasCoinMagnet { get; set; }
 
     private const int MaximumMeters = 10000000;
     private const int MaximumCollisionCount = 10000000;
     private const int MaximumCharacterIndex = 15;
     private const int MaximumCollisionType = 16;
     private const float MaximumPositionMagnitude = 1000000f;
+    private const float MaximumSnapshotSpeed = 1000f;
+    private const float SnapshotPositionTolerance = 120f;
 
     private Renderer[] _visualRenderers;
     private Collider[] _avatarColliders;
+    private Animation _proxyAnimation;
+    private CharacterModel _proxyCharacterModel;
     private int _lastAppliedCharacterIndex = -1;
+    private string _lastAppliedAnimationName = string.Empty;
+    private float _lastAcceptedSnapshotTime;
+    private bool _hasAcceptedRunningSnapshot;
 
     public override void Spawned()
     {
         _visualRenderers = GetComponentsInChildren<Renderer>(true);
         _avatarColliders = GetComponents<Collider>();
+        _proxyCharacterModel = GetComponentInChildren<CharacterModel>(true);
+        _proxyAnimation = GetComponentInChildren<Animation>(true);
 
         if (Object.HasStateAuthority)
         {
@@ -49,6 +63,11 @@ public sealed class FusionRacePlayerState : NetworkBehaviour
             LastCollisionType = 0;
             PublishedPosition = transform.position;
             PublishedRotation = transform.rotation;
+            AnimationName = "run";
+            HasHoverboard = false;
+            HasJetpack = false;
+            HasSuperSneakers = false;
+            HasCoinMagnet = false;
         }
 
         // The local legacy Character remains visible and locally simulated. Its network proxy is hidden.
@@ -80,20 +99,81 @@ public sealed class FusionRacePlayerState : NetworkBehaviour
         }
 
         int characterIndex = Mathf.Clamp(CharacterIndex, 0, MaximumCharacterIndex);
-        if (_lastAppliedCharacterIndex == characterIndex)
+        if (_lastAppliedCharacterIndex != characterIndex)
+        {
+            if (_proxyCharacterModel == null)
+            {
+                _proxyCharacterModel = GetComponentInChildren<CharacterModel>(true);
+            }
+            if (_proxyCharacterModel == null)
+            {
+                return;
+            }
+
+            _proxyCharacterModel.ChangeCharacterModel(((Characters.CharacterType)characterIndex).ToString());
+            _proxyCharacterModel.StartIdleAnimations();
+            _lastAppliedCharacterIndex = characterIndex;
+            _proxyAnimation = GetComponentInChildren<Animation>(true);
+            _lastAppliedAnimationName = string.Empty;
+        }
+
+        ApplyRemotePowerupVisuals();
+        ApplyRemoteAnimation();
+    }
+
+    private void ApplyRemotePowerupVisuals()
+    {
+        if (_proxyCharacterModel == null)
+        {
+            _proxyCharacterModel = GetComponentInChildren<CharacterModel>(true);
+        }
+        if (_proxyCharacterModel == null)
+        {
+            return;
+        }
+        if (_proxyCharacterModel.meshHoverboard != null)
+        {
+            _proxyCharacterModel.meshHoverboard.enabled = HasHoverboard;
+        }
+        if (_proxyCharacterModel.meshJetpack != null)
+        {
+            _proxyCharacterModel.meshJetpack.enabled = HasJetpack;
+        }
+        if (_proxyCharacterModel.meshSuperSneaker != null)
+        {
+            _proxyCharacterModel.meshSuperSneaker.enabled = HasSuperSneakers;
+        }
+        if (_proxyCharacterModel.meshCoinMagnet != null)
+        {
+            _proxyCharacterModel.meshCoinMagnet.enabled = HasCoinMagnet;
+        }
+    }
+
+    private void ApplyRemoteAnimation()
+    {
+        if (_proxyAnimation == null)
+        {
+            _proxyAnimation = GetComponentInChildren<Animation>(true);
+        }
+        if (_proxyAnimation == null)
         {
             return;
         }
 
-        CharacterModel characterModel = GetComponentInChildren<CharacterModel>(true);
-        if (characterModel == null)
+        string animationName = (string)AnimationName;
+        if (string.IsNullOrEmpty(animationName) || animationName == _lastAppliedAnimationName)
         {
             return;
         }
 
-        characterModel.ChangeCharacterModel(((Characters.CharacterType)characterIndex).ToString());
-        characterModel.StartIdleAnimations();
-        _lastAppliedCharacterIndex = characterIndex;
+        _lastAppliedAnimationName = animationName;
+        AnimationState state = _proxyAnimation[animationName];
+        if (state == null)
+        {
+            return;
+        }
+
+        _proxyAnimation.CrossFade(animationName, 0.12f);
     }
 
     public void InitializeOnHost(bool isCaptain, int seed)
@@ -128,22 +208,29 @@ public sealed class FusionRacePlayerState : NetworkBehaviour
     }
 
     public void SubmitLocalSnapshot(Vector3 position, Quaternion rotation, int meters, bool isRunning,
-        bool isAlive, int characterIndex, int collisionCount, int lastCollisionType)
+        bool isAlive, int characterIndex, int collisionCount, int lastCollisionType, string animationName,
+        bool hasHoverboard, bool hasJetpack, bool hasSuperSneakers, bool hasCoinMagnet)
     {
         if (Object == null || (!Object.HasInputAuthority && !Object.HasStateAuthority))
         {
             return;
         }
 
+        NetworkString<_32> networkAnimationName = IsSafeAnimationName(animationName)
+            ? new NetworkString<_32>(animationName)
+            : new NetworkString<_32>("run");
+
         if (Object.HasStateAuthority)
         {
             ApplySnapshot(position, rotation, meters, isRunning, isAlive, characterIndex,
-                collisionCount, lastCollisionType);
+                collisionCount, lastCollisionType, networkAnimationName, hasHoverboard, hasJetpack,
+                hasSuperSneakers, hasCoinMagnet);
         }
         else
         {
             RPC_SubmitSnapshot(position, rotation, meters, isRunning, isAlive, characterIndex,
-                collisionCount, lastCollisionType);
+                collisionCount, lastCollisionType, networkAnimationName, hasHoverboard, hasJetpack,
+                hasSuperSneakers, hasCoinMagnet);
         }
     }
 
@@ -193,17 +280,20 @@ public sealed class FusionRacePlayerState : NetworkBehaviour
 
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
     private void RPC_SubmitSnapshot(Vector3 position, Quaternion rotation, int meters, bool isRunning,
-        bool isAlive, int characterIndex, int collisionCount, int lastCollisionType)
+        bool isAlive, int characterIndex, int collisionCount, int lastCollisionType, NetworkString<_32> animationName,
+        bool hasHoverboard, bool hasJetpack, bool hasSuperSneakers, bool hasCoinMagnet)
     {
         if (Object.HasStateAuthority)
         {
             ApplySnapshot(position, rotation, meters, isRunning, isAlive, characterIndex,
-                collisionCount, lastCollisionType);
+                collisionCount, lastCollisionType, animationName, hasHoverboard, hasJetpack,
+                hasSuperSneakers, hasCoinMagnet);
         }
     }
 
     private void ApplySnapshot(Vector3 position, Quaternion rotation, int meters, bool isRunning,
-        bool isAlive, int characterIndex, int collisionCount, int lastCollisionType)
+        bool isAlive, int characterIndex, int collisionCount, int lastCollisionType, NetworkString<_32> animationName,
+        bool hasHoverboard, bool hasJetpack, bool hasSuperSneakers, bool hasCoinMagnet)
     {
         if (!Object.HasStateAuthority || !IsFinite(position) || position.sqrMagnitude > MaximumPositionMagnitude * MaximumPositionMagnitude)
         {
@@ -219,6 +309,18 @@ public sealed class FusionRacePlayerState : NetworkBehaviour
         if (rotationMagnitude < 0.0001f || rotationMagnitude > 100f)
         {
             return;
+        }
+
+        // This is a plausibility filter, not authoritative physics: the legacy game still simulates locally.
+        if (IsRunning && isRunning && _hasAcceptedRunningSnapshot)
+        {
+            float elapsed = Mathf.Max(Time.unscaledTime - _lastAcceptedSnapshotTime, 0.25f);
+            float maximumDisplacement = SnapshotPositionTolerance + MaximumSnapshotSpeed * elapsed;
+            if ((position - PublishedPosition).sqrMagnitude > maximumDisplacement * maximumDisplacement ||
+                meters < DistanceMeters - 5)
+            {
+                return;
+            }
         }
 
         // Sanitize client-provided values before the host publishes them to every peer.
@@ -241,12 +343,47 @@ public sealed class FusionRacePlayerState : NetworkBehaviour
         IsRunning = isRunning;
         IsAlive = isAlive;
         CharacterIndex = characterIndex;
-        CollisionCount = Mathf.Max(CollisionCount, collisionCount);
-        LastCollisionType = lastCollisionType;
+        int previousCollisionCount = CollisionCount;
+        CollisionCount = Mathf.Max(previousCollisionCount, collisionCount);
+        if (collisionCount > previousCollisionCount)
+        {
+            LastCollisionType = lastCollisionType;
+        }
+        if (IsSafeAnimationName((string)animationName))
+        {
+            AnimationName = animationName;
+        }
+        HasHoverboard = hasHoverboard;
+        HasJetpack = hasJetpack;
+        HasSuperSneakers = hasSuperSneakers;
+        HasCoinMagnet = hasCoinMagnet;
+
+        _lastAcceptedSnapshotTime = Time.unscaledTime;
+        _hasAcceptedRunningSnapshot = isRunning;
 
         // NetworkTransform runs under State Authority, so only the host moves this proxy transform.
         transform.position = position;
         transform.rotation = rotation;
+    }
+
+    private static bool IsSafeAnimationName(string value)
+    {
+        if (string.IsNullOrEmpty(value) || value.Length > 31)
+        {
+            return false;
+        }
+        for (int i = 0; i < value.Length; i++)
+        {
+            char character = value[i];
+            if (!((character >= 'a' && character <= 'z') ||
+                  (character >= 'A' && character <= 'Z') ||
+                  (character >= '0' && character <= '9') ||
+                  character == '_' || character == ' '))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private bool AllConnectedPlayersAreReady()

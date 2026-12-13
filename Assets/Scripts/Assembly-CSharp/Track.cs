@@ -151,11 +151,11 @@ public class Track : MonoBehaviour
 			}
 			else
 			{
-				trackChunk = trackChunks.GetRandomActive();
+				trackChunk = trackChunks.GetRandomActive(trackChunkZ, 0);
 				int num4 = 0;
 				while (activeTrackChunks.Contains(trackChunk) && num4 < 1000)
 				{
-					trackChunk = trackChunks.GetRandomActive();
+					trackChunk = trackChunks.GetRandomActive(trackChunkZ, num4 + 1);
 					num4++;
 				}
 				if (num4 == 1000)

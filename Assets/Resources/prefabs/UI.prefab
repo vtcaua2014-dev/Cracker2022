@@ -995,7 +995,7 @@ MonoBehaviour:
   usedFonts:
   - {fileID: 114724804207875695, guid: 7136cc6287e2daa458078efb97690244, type: 2}
   - {fileID: 114724804207875695, guid: cec302de5bccb734c8d278685ff6a3bd, type: 2}
-  - {fileID: 114724804207875695, guid: 3df9d6237a617eb4fafa7cd8be82f4f6, type: 2}
+  - {fileID: 114724804207875695, guid: ed62294555c987e40a1f80580647a1fb, type: 2}
   - {fileID: 114724804207875695, guid: 9296835e919675f4aacc6c8ae63ddfc4, type: 2}
   - {fileID: 114724804207875695, guid: 1b6a4cc8c16b09942ad79600e692a560, type: 2}
   - {fileID: 114724804207875695, guid: ed62294555c987e40a1f80580647a1fb, type: 2}
@@ -1721,7 +1721,7 @@ MonoBehaviour:
   mColor: {r: 1, g: 1, b: 1, a: 1}
   mPivot: 4
   mDepth: 8
-  mFont: {fileID: 114724804207875695, guid: 3df9d6237a617eb4fafa7cd8be82f4f6, type: 2}
+  mFont: {fileID: 114724804207875695, guid: ed62294555c987e40a1f80580647a1fb, type: 2}
   mText: 5 hoverbaords without dying
   mMaxLineWidth: 0
   mEncoding: 0
@@ -1930,7 +1930,7 @@ MonoBehaviour:
   mColor: {r: 1, g: 1, b: 1, a: 1}
   mPivot: 4
   mDepth: 10
-  mFont: {fileID: 114724804207875695, guid: 3df9d6237a617eb4fafa7cd8be82f4f6, type: 2}
+  mFont: {fileID: 114724804207875695, guid: ed62294555c987e40a1f80580647a1fb, type: 2}
   mText:
   mMaxLineWidth: 265
   mEncoding: 0
@@ -2073,7 +2073,7 @@ MonoBehaviour:
   mColor: {r: 1, g: 1, b: 1, a: 1}
   mPivot: 4
   mDepth: 8
-  mFont: {fileID: 114724804207875695, guid: 3df9d6237a617eb4fafa7cd8be82f4f6, type: 2}
+  mFont: {fileID: 114724804207875695, guid: ed62294555c987e40a1f80580647a1fb, type: 2}
   mText: You unlocked
   mMaxLineWidth: 0
   mEncoding: 0
@@ -2365,7 +2365,7 @@ MonoBehaviour:
   mColor: {r: 1, g: 1, b: 1, a: 1}
   mPivot: 4
   mDepth: 7
-  mFont: {fileID: 114724804207875695, guid: 3df9d6237a617eb4fafa7cd8be82f4f6, type: 2}
+  mFont: {fileID: 114724804207875695, guid: ed62294555c987e40a1f80580647a1fb, type: 2}
   mText: 10
   mMaxLineWidth: 0
   mEncoding: 0
@@ -2487,7 +2487,7 @@ MonoBehaviour:
   mColor: {r: 1, g: 1, b: 1, a: 1}
   mPivot: 3
   mDepth: 8
-  mFont: {fileID: 114724804207875695, guid: 3df9d6237a617eb4fafa7cd8be82f4f6, type: 2}
+  mFont: {fileID: 114724804207875695, guid: ed62294555c987e40a1f80580647a1fb, type: 2}
   mText: "Mission Set \u0003\ncomplete"
   mMaxLineWidth: 0
   mEncoding: 0
